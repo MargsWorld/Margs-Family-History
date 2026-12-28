@@ -23,7 +23,7 @@ hasBio: true
 legacySlug: "Lucy_Bradley.html"
 ---
 
-What you should know
+## What You Should Know
 
 Lucy Bradley was born at Eastern Farms at Kissing Point, New South Wales on the 24th November 1796.
 

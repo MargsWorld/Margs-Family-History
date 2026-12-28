@@ -18,7 +18,7 @@ legacySlug: "Leckies_of_Stirlingshire.html"
 
 Mabel Leckie had told me in our 2005 visit to Donegal that the Leckeys had originally come from Stirlingshire. In 2007 we were travelling through Stirlingshire and I popped into the library on the off chance that I may find some information relating to the Leckeys. I explained to the librarian what I was after. “Oh”, she said “you’d be wanting to go to Leckie Castle in Gargunnock. Go straight out the door about 6 miles down that road and turn left. There you will find ‘Old Leckie’.” When we arrived at ‘Old Leckie’ the owner, Helen Younger, was walking her dogs. I know why you would be here she said you’d have to be a descendant of the Leckies and with that she invited us in to show us the castle and tell us some of the history. It was a wonderful synchronicity and one of those things that always delight me ... as though somebody had led us to the door.
 
-What you should know
+## What You Should Know
 
 King David Bruce gave Malcolm, the Earl of Lennox and son of Duncan the lands of Leckie in 1353 and 1357. They were the ancestors of the Leckies.
 

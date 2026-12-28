@@ -213,4 +213,4 @@ The Twinlaw Cairns, Lammermuir Hills  [Kevin Rae](http://www.geograph.org.uk/pro
 
 The Twinlaw Cairns of Wedderlie
 
-What I think!
+## What I Think

@@ -26,7 +26,13 @@ const sidebarParas = (story.data.sidebarNote ?? '')
   .filter(Boolean);
 
 const gallery = story.data.gallery ?? [];
-const hasSidebar = Boolean(story.data.coverImage || sidebarParas.length > 0 || related.length > 0);
+const coverCaption = gallery.find((item) => item.image === story.data.coverImage)?.caption || '';
+const extraGallery = gallery.filter((item) => item.image !== story.data.coverImage);
+const calloutHasHeading =
+  sidebarParas.length > 1 && sidebarParas[0].length < 48 && !sidebarParas[0].endsWith('.');
+const calloutTitle = calloutHasHeading ? sidebarParas[0] : 'Notes & Summary';
+const calloutBody = calloutHasHeading ? sidebarParas.slice(1) : sidebarParas;
+const hasSidebar = Boolean(story.data.coverImage || calloutBody.length > 0 || related.length > 0);
 ---
 
 <BaseLayout title={story.data.title} description={story.data.subtitle ?? story.data.category}>
@@ -62,16 +68,17 @@ const hasSidebar = Boolean(story.data.coverImage || sidebarParas.length > 0 || r
           <figure
             class="pg-portrait-card"
             data-lightbox-src={withBase(story.data.coverImage)}
-            data-lightbox-caption={story.data.title}
+            data-lightbox-caption={coverCaption || story.data.title}
           >
-            <img src={withBase(story.data.coverImage)} alt={story.data.title} />
+            <img src={withBase(story.data.coverImage)} alt={coverCaption || story.data.title} />
+            {coverCaption && <figcaption class="pg-photo-caption">{coverCaption}</figcaption>}
           </figure>
         )}
 
-        {sidebarParas.length > 0 && (
+        {calloutBody.length > 0 && (
           <div class="pg-callout">
-            <h2 class="pg-callout-title">Notes &amp; Summary</h2>
-            {sidebarParas.map((p) => <p>{p}</p>)}
+            <h2 class="pg-callout-title">{calloutTitle}</h2>
+            {calloutBody.map((p) => <p>{p}</p>)}
           </div>
         )}
 
@@ -95,11 +102,11 @@ const hasSidebar = Boolean(story.data.coverImage || sidebarParas.length > 0 || r
     )}
   </div>
 
-  {gallery.length > 1 && (
+  {extraGallery.length > 0 && (
     <section class="pg-section">
       <h2 class="pg-section-title">Photographs &amp; Images</h2>
       <div class="pg-photo-grid">
-        {gallery.map((item, idx) => (
+        {extraGallery.map((item, idx) => (
           <figure
             class="pg-photo-frame pg-photo-frame--natural"
             data-lightbox-src={withBase(item.image)}

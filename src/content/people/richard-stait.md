@@ -127,7 +127,7 @@ Kelso Holy Trinity Church
 
 Richard’s older brother John was transported to Tasmania for life and his other brother Edmond was sentenced to 14 years in Worcestershire Assizes but died while awaiting transportation. Hannah got up to a little bit more mischief but I am not sure what happened to her in life.
 
-What you should know
+## What You Should Know
 
 Richard Stait’s  surname is variously written as Staight, Staite, Straight, Stute and there are a number of other variations of the surname found in Gloucestershire. It is a topographical surname for someone who lived by a landing-place, on the banks of a river or estuary.
 

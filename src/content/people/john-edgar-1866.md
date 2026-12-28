@@ -57,7 +57,7 @@ Mr Bennett brought this machine out apparently also towards the end of 1890
 
 …..  Mr F.G.C. Hanslowe states that on this machine also J Edgar, one of the amateur cyclists of the day, was the first to race in Sydney on pneumatic tyres. It would be interesting to learn some particulars of this early event.
 
-What you should know
+## What You Should Know
 
 John Edgar was born on the 13th Nov 1866 in St. Cuthberts, Edinburgh, Scotland to Gideon Edgar and Margaret Moyes. There were 3 boys and 3 girls. Gideon was a stonemason and the two older boys became stonemasons as well. John became a toolmaker.
 

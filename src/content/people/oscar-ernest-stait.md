@@ -31,7 +31,7 @@ He fought on the Western Front in  France during World War ! at Passchendaele an
 
 He used to give Geoff and I two bob when we visited him. Dad said we were lucky.
 
-What you should know
+## What You Should Know
 
 Oscar Ernest Stait was born on the 5th April 1889 in Sunny Corner, NSW. He was the son of John Oscar Stait and Jane Thompson. He had been working a a carrier and butcher’s assistant prior to his marriage to Margaret Edgar in August 1916. He married shortly after he had joined the AIF on the 25th July 1916 at Portland, New South Wales . He embarked for World War ! aboard the “HMAS Ascanius” on the 25th October 1916 as a member of the 7th Reinforcements for the 54th Battalion. After the war he worked in the small arms factory in Lithgow but returned to Portland, NSW and became a butcher during the Depression.He later moved to Smithfield, NSW and continued work as a butcher. He had two children Marjorie Jack born 2 July 1917 while he was at war and John Edgar born 19th Mar 1920. His wife Margaret Edgar died in 1940  and he subsequently married Esther Kelly in 1946. He died aged 95 in 1984 after falling from a bus while on a bus trip to Adelaide.
 

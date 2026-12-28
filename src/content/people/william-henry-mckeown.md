@@ -29,7 +29,7 @@ Mr. McKeown arrived in Sydney early in the year 1840, being then a lad of 19 yea
 
 About the year 1845 he accepted an engagement in connection with a newly-planted orangery in what is now called Pymble, and thither, with his young wife, he removed. Crossing from Sydney to the north side of the harbour, he
 
-What you should know
+## What You Should Know
 
 William Henry McKeown was born in Waringstown, County Down, Ireland in 1821. His father William was a farmer in the Waringstown/Lurgan area and his mother was  Jane Hughes. He emigrated to Australia in 1840 and worked as a superintendent of convicts when he first arrived. He went on to be a carrier, a fruit merchant and eventually an orchardist on the North Shore.  He married Harriet Moran on the 5th Feb 1845 at St. Lawrence’s Church, Sydney. In 1870 he bought Richard Hill’s beautiful orchard “Rosedale” for  £7000. He subdivided it to make Pymble Heights Estate in 1892.
 

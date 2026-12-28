@@ -27,7 +27,7 @@ Harriet was said to be a cheerful and unselfish helper to her husband and with 1
 
 There are seldom obituaries to women such as Harriet but I think they are the quiet achievers in these stories of male success and honour.
 
-What I think!
+## What I Think
 
 Harriet’s father Edward was born 10 Feb 1805 in Gowran Grange, Kilkenny. In 1839 he was living in Gowran, Kilkenny with his family.
 
@@ -43,7 +43,7 @@ Moran ([Irish](http://en.wikipedia.org/wiki/Irish_language): Ó Móráin) is a m
 
 Moran : O’Murchain, from Murchadha, ‘sea-warrior’ is now generally anglicized as Moran. The family were originally of east Offaly, near the Co. Kildare border. (Bhulb 2002.)
 
-What you should know
+## What You Should Know
 
 Harriet Moran or henriett moren
 

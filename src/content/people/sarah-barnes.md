@@ -71,7 +71,7 @@ Third Fleet Ship
 
 The Sydney Morning Herald (NSW : 1842-1954), Monday 18 July 1853, page 3
 
-What you should know
+## What You Should Know
 
 Sarah Matilda Barnes was born on the 2 November 1775 to Robert Barnes and Elizabeth in Westminster London. She was sent to Australia aboard the “Mary Ann” which was a female convict ship of the Third Fleet.
 

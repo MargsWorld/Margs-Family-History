@@ -17,8 +17,6 @@ hasBio: true
 legacySlug: "Valerie_Walker_Benson.html"
 ---
 
-What you should know
+## What You Should Know
 
 Valerie Benson was born at “St. Albans”, Vivian St., Bellevue Hill on the 2 Apr 1919. Her father was Harry Walker Benson and her mother Doris Lewis. Valerie attended Tara Girl’s School in Parramatta and Meriden School in Strathfield.
-
-All About Me

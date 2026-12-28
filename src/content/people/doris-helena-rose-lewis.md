@@ -42,5 +42,3 @@ After her marriage she lived at “Sherwood” Paton Street, Merrylands. She had
 After Harry Benson’s early death all of the money that the family had had was lost and at the age of 44 she was left to raise Valerie who was 14 and Clem 9. They lived in a flat in Waverley in straitened circumstances.
 
 After the war she lived on the farm at Burrawang with Mum and Dad. Dad was very fond of her and always said that she was a ‘real good old stick’. She died the day before Clem’s first child Elizabeth was born.
-
-Doris’s Life

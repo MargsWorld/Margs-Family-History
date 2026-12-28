@@ -43,7 +43,7 @@ During  the final years of her life she was housekeeper to William Parrot, shoem
 
 Five months before she died she left a will leaving to her son John a mare called Betty, to her daughter Margaret a mare called Gipsy and to Margaret's daughter, Harriet, a filly and a foal. Jane died on 26 November 1826, aged 58 years. She was buried near her daughter Martha (called Poole  on the tombstone) who had died on 17 June 1821, aged 18 years. She was buried on the 28th November in St. John’s Church of England Cemetery. Section 1, row 7 to the left of the gate.
 
-What you should know
+## What You Should Know
 
 Jane Poole was born in Combe Florey, Somerset on the 24th March 1771. She was the daughter of John Poole and Elizabeth Chedzoy. She was sentenced to death by hanging on the 19th August 1786 for house breaking. In October that year her sentence was reprieved and she was sentenced to 7 years transportation.
 

@@ -22,7 +22,7 @@ gallery:
 legacySlug: "John_Oscar_and_Jane_Stait.html"
 ---
 
-What you should know
+## What You Should Know
 
 Jane Thompson
 

@@ -39,7 +39,7 @@ Sarah Leckie and John Stait in Lithgow about 1922
 
 Sarah Leckie’s birthplace. Aughnish, Donegal.
 
-What you should know
+## What You Should Know
 
 Sarah Leckey was born in Aughnish near Ramelton, Donegal, Ireland on 19 October 1861. She emigrated to Australia arriving in Rockhampton from Plymouth on the 30th July 1881 aboard the “Famenoth”. Sarah was travelling with neighbours from Donegal and was coming out to marry her fiancee who was also a neighbour named Greer from Aughnish. He had found someone else and didn’t turn up to meet her so she made her way to Sydney and ran a boarding house in Charlotte Place, 13 Clarence Street, Sydney.
 

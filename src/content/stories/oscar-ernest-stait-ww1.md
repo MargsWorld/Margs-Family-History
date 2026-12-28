@@ -30,7 +30,7 @@ Two weeks later Auntie Marj, his only daughter and Dad’s only sister died. I n
 
 Margie Brace
 
-What you should know
+## What You Should Know
 
 [OSCAR ERNEST STAIT NX42182](http://www.aif.adfa.edu.au:8080/showPerson?pid=285519)
 

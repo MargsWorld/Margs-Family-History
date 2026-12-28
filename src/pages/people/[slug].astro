@@ -43,6 +43,8 @@ const sidebarParas = (person.data.sidebarNote ?? '')
   .map((s) => s.trim())
   .filter(Boolean);
 const gallery = person.data.gallery ?? [];
+const portraitCaption = gallery.find((item) => item.image === person.data.portrait)?.caption || '';
+const extraGallery = gallery.filter((item) => item.image !== person.data.portrait);
 const hasBody = Boolean((person.body ?? '').trim());
 ---
 
@@ -53,7 +55,7 @@ const hasBody = Boolean((person.body ?? '').trim());
   <nav class="pg-breadcrumb" aria-label="Breadcrumb">
     <a href={withBase('/')}>Welcome</a>
     <span>›</span>
-    <a href={withBase('/family-tree/')}>Family Tree</a>
+    <a href={withBase('/people/')}>People</a>
     <span>›</span>
     <span>{person.data.displayName || person.data.name}</span>
   </nav>
@@ -128,9 +130,10 @@ const hasBody = Boolean((person.body ?? '').trim());
         <figure
           class="pg-portrait-card"
           data-lightbox-src={withBase(person.data.portrait)}
-          data-lightbox-caption={person.data.name}
+          data-lightbox-caption={portraitCaption || person.data.name}
         >
-          <img src={withBase(person.data.portrait)} alt={person.data.name} />
+          <img src={withBase(person.data.portrait)} alt={portraitCaption || person.data.name} />
+          {portraitCaption && <figcaption class="pg-photo-caption">{portraitCaption}</figcaption>}
         </figure>
       )}
 
@@ -198,11 +201,11 @@ const hasBody = Boolean((person.body ?? '').trim());
     </aside>
   </div>
 
-  {gallery.length > 1 && (
+  {extraGallery.length > 0 && (
     <section class="pg-section">
       <h2 class="pg-section-title">Photographs &amp; Keepsakes</h2>
       <div class="pg-photo-grid">
-        {gallery.map((item, idx) => (
+        {extraGallery.map((item, idx) => (
           <figure
             class="pg-photo-frame pg-photo-frame--natural"
             data-lightbox-src={withBase(item.image)}

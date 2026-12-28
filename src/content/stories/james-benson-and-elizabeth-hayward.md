@@ -29,7 +29,7 @@ We laid his body to rest in the Long Bay cemetery, beside that of his wife, who 
 
 R.H.R.
 
-What you should know
+## What You Should Know
 
 James Benson
 

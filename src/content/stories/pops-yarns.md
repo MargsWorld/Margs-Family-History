@@ -10,7 +10,7 @@ gallery:
 legacySlug: "Pops_Yarns.html"
 ---
 
-A lesson in refrigeration
+### A Lesson in Refrigeration
 
 After arriving at Wau, Toppy, Dick Merritt and I were sent out on recce across the river, turn right and try and find the Jap Track, which we never did. I think we spent two days trying to bash our way through bush a pig couldn’t get through.
 
@@ -46,7 +46,7 @@ After a couple of nights sleeping in a refrigerator we finally got back to HQ, r
 
 And he handed me two packets of brand new Blue Gillettes!
 
-by John Stait
+*By John Stait*
 
 ### The Battle of Brisbane and associated events
 
@@ -68,4 +68,4 @@ It just happened that about this time the Nips decided to take Wau, and us being
 
 I was trained as a sniper and believe me the first job I had caused me many white hairs and nervous moments. Not only did everyone see or hear somebody up a tree just before dark but we were always out in the bush miles from anywhere with practically no cover and nobody we knew for miles about, or so it seemed, also the darker it got the more Nips you could see behind every bush and tree looking for stupid bastards like us to get our throats cut for sure. I must have had 10 false alarms the first watch, it was not until 1990 that I found out about tree kangaroos and that maybe it was these blokes that I had seen or heard. So I apologise for what I called them at the time.
 
-by John Stait
+*By John Stait*

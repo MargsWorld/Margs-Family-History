@@ -27,11 +27,11 @@ hasBio: true
 legacySlug: "Harry_Walker_Benson.html"
 ---
 
-Untiring public worker, clean sportsman, unobtrusive philanthropist - Mr Harry Walker Benson, who died at his home in Paton St., Merrylands will be keenly missed. A mile of cars following his remains to Rookwood Crematorium on Monday spoke eloquently of a public life which had gained him many friends and no enemies.His widely-varied interests over a period of 20 years brought him in close touch with every form of local activity.
+Untiring public worker, clean sportsman, unobtrusive philanthropist - Mr Harry Walker Benson, who died at his home in Paton St., Merrylands will be keenly missed. A mile of cars following his remains to Rookwood Crematorium on Monday spoke eloquently of a public life which had gained him many friends and no enemies. His widely-varied interests over a period of 20 years brought him in close touch with every form of local activity.
 
 Born at Gundagai forty five years ago the late Mr Benson was educated at Paddington Public School. He was intended for the law but at the close of his school days he entered the tobacco industry in Queensland. Subsequently he left for Western Australia where he took up gold mining working at Boulder and Kalgoorlie. On the death of his father twenty two years ago he came to Merrylands and took over the tile and pottery factory established by his father some years before. Entirely ignorant of the technique of the industry, he showed amazing adaptability in learning the secrets of the craft. At the time of his death he was an expert.
 
-The story of his early days at Merrylands is one of struggle. Living alone in a house on a factory estate, frequently cooking his own meals, he worked unremittingly to expand the business. He added six kilns, enlarged the estate, and made the firm one of the most important in the district. His success was the reward of sheer hard work. Bringing new ideas to the industry, he invented a new class of tile - the "pantil" - which did most to oust the french tile from the Australian market. The popular "Moravian" tile was one of his more recent manufactures.His association with public life dates from the early part of his residence at Merrylands. During the war he was actively associated with all soldier-welfare movements, and was one of the strongest supporters of the Red Cross. He was prominently identified with the volunteer movement to build homes for disabled soldiers.His support of efforts to assist St. Joseph's and Auburn District Hospitals was but another feature of his endefatigable public activities. As a father he leaves  a widow, one son and one daughter/ the keen interest in Merrylands Parents and Citizen's Association.
+The story of his early days at Merrylands is one of struggle. Living alone in a house on a factory estate, frequently cooking his own meals, he worked unremittingly to expand the business. He added six kilns, enlarged the estate, and made the firm one of the most important in the district. His success was the reward of sheer hard work. Bringing new ideas to the industry, he invented a new class of tile - the "pantil" - which did most to oust the french tile from the Australian market. The popular "Moravian" tile was one of his more recent manufactures. His association with public life dates from the early part of his residence at Merrylands. During the war he was actively associated with all soldier-welfare movements, and was one of the strongest supporters of the Red Cross. He was prominently identified with the volunteer movement to build homes for disabled soldiers. His support of efforts to assist St. Joseph's and Auburn District Hospitals was but another feature of his endefatigable public activities. As a father he leaves  a widow, one son and one daughter/ the keen interest in Merrylands Parents and Citizen's Association.
 
 In 1926 he became an Alderman of Holroyd Council. The bluff outspoken personality  which characterised the whole of his life made him a noted figure in municipal politics. Ill health compelled him to retire at the end of three years.
 
@@ -49,7 +49,7 @@ Philanthropy played a large part in Mr Benson's life. His purse was ever ready a
 
 The district loses by his death one of its most popular figures. A strong character and a plain speaker, straightforward and honest in his dealing with all men, he made no enemies. Courage was the keynote of his whole life - through long years dogged by failing health - and
 
-it persisted to the end.Harry Walker Benson is dead. But his memory lives.
+it persisted to the end. Harry Walker Benson is dead. But his memory lives.
 
 He bought the tile works from Judge Holroyd; when he had it it was the first tile works in N.S.W.
 
@@ -81,7 +81,7 @@ Goodlet and Mr Smith’s were also early manufacturers of tiles, and the success
 
 [For more about Harry Benson](/stories/harry-walker-benson-continued/)
 
-What you should know
+## What You Should Know
 
 Harry Walker Benson was born in Gundagai on the 25th April 1887 and was baptised on the 6th June 1887. He married Doris Helena Rose Lewis in 1916 and he died on the 3rd Feb 1934 at his home in Merrylands, NSW of leukemia myeloid. He was 47 years of age.
 

@@ -27,7 +27,7 @@ They had 2 daughters Gladys Mary in 1885 and Doris Helena Rose in 1990. Their fi
 
 It seems as though Francis took to the drink and died of the DT’s in 1899. He died 3 days after Christmas so it would have been a lonely Christmas for Rose and Doris.
 
-What you should know
+## What You Should Know
 
 francis richard lewis
 
@@ -49,7 +49,7 @@ Mary was the daughter of John Richards (1799-1830) from Llampumsaint and Amy Gri
 
 Mary  was born in Abergwili in 1824. She died in Mar 1905 in Carmarthenshire.
 
-What I think!
+## What I Think
 
 Christmas Card to Gladys Mary from her grandmother
 

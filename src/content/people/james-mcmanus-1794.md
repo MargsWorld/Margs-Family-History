@@ -79,7 +79,7 @@ JAMES : THE BAD
 
 James took to drinking spiritous liquor and it sent him insane. In a deranged state he murdered the bell ringer of the Parramatta church and spent the next ten years in the Parramatta Lunatic Asylum where he finally committed suicide in 1839.
 
-What you should know
+## What You Should Know
 
 James McManus was born on the 17th November 1794 in Sydney Cove. His father was James McManus (1770-1798), a marine and Jane Poole (1769-1826), a convict. He sometimes went by the name James Poole.
 
