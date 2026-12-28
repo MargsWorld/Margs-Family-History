@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-const site = process.env.ASTRO_SITE ?? 'https://margs-family-history.danparise.workers.dev';
+const site = process.env.ASTRO_SITE ?? 'https://margs-family-history.pages.dev';
 const base = process.env.ASTRO_BASE ?? '/';
 const normalizedBase = base.endsWith('/') ? base : `${base}/`;
 const PROJECT_ROOT = path.dirname(fileURLToPath(import.meta.url));
