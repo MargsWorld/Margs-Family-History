@@ -30,7 +30,7 @@ npm run build
 ## Dual-Site Hosting (Original Site Stays Untouched!)
 - **Original Apple iWeb site (untouched):** `hosting` branch → `https://margsworld.github.io/Margs-Family-History/`
 - **New Astro site (with Admin Panel):** `main` branch → **`https://margs-family-history.pages.dev/`** (Cloudflare Pages)
-- **Admin Panel:** **`https://margs-family-history.pages.dev/admin/`** (backed by Cloudflare Worker `https://margs-family-admin.danparise.workers.dev`)
+- **Admin Panel:** **`https://margs-family-history.pages.dev/admin/`** (backed by a Cloudflare Worker auth proxy)
 
 ### Deploying the New Site to Cloudflare Pages
 1. Push this project to the **`main`** branch of `MargsWorld/Margs-Family-History` (do **not** overwrite the `hosting` branch — `.github/workflows/deploy.yml` only runs a build check on `main`, so the old GitHub Pages site stays untouched!).
