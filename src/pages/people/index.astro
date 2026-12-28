@@ -1,0 +1,202 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDates, generationLabel, withBase } from '../../lib/helpers';
+import { computeGenerations, hasStoryContent } from '../../lib/tree';
+
+const rawPeople = await getCollection('people');
+const siteEntry = await getEntry('settings', 'site');
+const genMap = computeGenerations(rawPeople, siteEntry?.data.defaultTreeRoot || 'margaret-helen-stait');
+
+const people = rawPeople.sort((a, b) => {
+  const g = (genMap.get(a.id) ?? 0) - (genMap.get(b.id) ?? 0);
+  if (g !== 0) return g;
+  return a.data.name.localeCompare(b.data.name);
+});
+
+const allStories = await getCollection('stories');
+const storyCountByPerson = new Map<string, number>();
+for (const s of allStories) {
+  for (const pid of s.data.relatedPeople ?? []) {
+    storyCountByPerson.set(pid, (storyCountByPerson.get(pid) ?? 0) + 1);
+  }
+}
+
+const familyLines = ['All', ...Array.from(new Set(people.map((p) => p.data.familyLine || 'Other'))).sort()];
+---
+
+<BaseLayout title="People Directory" description="Browse all ancestors and family members across 6 generations.">
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <span>People</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">Ancestors &amp; Relatives</p>
+        <h1 class="pg-page-title">People Directory</h1>
+        <p class="pg-page-subtitle">{people.length} family members — click anyone for dates, connections, and stories.</p>
+      </div>
+      <a class="pg-btn pg-btn--primary" href={withBase('/admin/#/collections/people/new')}>+ Add Family Member</a>
+    </div>
+  </header>
+
+  <div class="pg-controls">
+    <input type="search" id="people-filter-q" class="pg-input" placeholder="Search by name, year, or family line…" style="flex: 1; min-width: 220px;" />
+    <select id="people-filter-line" class="pg-select" aria-label="Filter by family line">
+      {familyLines.map((line) => (
+        <option value={line}>{line === 'All' ? 'All Family Lines' : `${line} Line`}</option>
+      ))}
+    </select>
+    <label class="pg-pill" style="display: inline-flex; align-items: center; gap: 7px;">
+      <input type="checkbox" id="people-filter-bio" style="accent-color: #bb9e51;" />
+      <span>Has Full Story</span>
+    </label>
+  </div>
+
+  <p id="people-count" style="font-size: 0.85rem; color: var(--pg-text-muted); margin: 0 0 14px;"></p>
+
+  <div class="pg-people-grid" id="people-grid">
+    {people.map((person) => {
+      const dates = formatDates(person.data.birthYear, person.data.deathYear);
+      const storiesCount = storyCountByPerson.get(person.id) ?? 0;
+      const hasStory = Boolean(hasStoryContent(person) || person.data.featuredStory || storiesCount > 0);
+      const line = person.data.familyLine || 'Other';
+      const personGen = genMap.get(person.id) ?? person.data.generation;
+      return (
+        <a
+          class="pg-card pg-person-card"
+          href={withBase(`/people/${person.id}/`)}
+          data-line={line}
+          data-has-bio={hasStory ? 'true' : 'false'}
+          data-search={`${person.data.name} ${dates} ${line} ${generationLabel(personGen)}`.toLowerCase()}
+        >
+          <div class="pg-person-avatar">
+            {person.data.portrait ? (
+              <img src={withBase(person.data.portrait)} alt={person.data.name} loading="lazy" />
+            ) : (
+              <span>{person.data.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}</span>
+            )}
+          </div>
+          <div class="pg-person-info">
+            <div class="pg-person-name">{person.data.displayName || person.data.name}</div>
+            {dates && <div class="pg-person-dates">{dates}</div>}
+            <div class="pg-person-tags">
+              <span class="pg-person-line">{line}</span>
+              {hasStory && <span class="pg-badge" style="font-size: 0.64rem; padding: 1px 7px;">Story</span>}
+            </div>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</BaseLayout>
+
+<style>
+  .pg-people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .pg-person-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+  .pg-person-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--pg-gold);
+    background: var(--pg-surface-hover);
+    color: #fff;
+  }
+  .pg-person-avatar {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(187, 158, 81, 0.55);
+    background: rgba(15, 15, 15, 0.85);
+    display: grid;
+    place-items: center;
+    color: var(--pg-gold-bright);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .pg-person-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .pg-person-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pg-person-name {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .pg-person-dates {
+    font-size: 0.82rem;
+    color: var(--pg-gold);
+  }
+  .pg-person-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 3px;
+  }
+  .pg-person-line {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pg-text-muted);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const qInput = document.getElementById('people-filter-q');
+    const lineSel = document.getElementById('people-filter-line');
+    const bioChk = document.getElementById('people-filter-bio');
+    const cards = Array.from(document.querySelectorAll('#people-grid .pg-person-card'));
+    const countEl = document.getElementById('people-count');
+
+    function apply() {
+      const q = (qInput?.value || '').trim().toLowerCase();
+      const line = lineSel?.value || 'All';
+      const onlyBio = Boolean(bioChk?.checked);
+      let visible = 0;
+      cards.forEach((c) => {
+        const matchQ = !q || (c.dataset.search || '').includes(q);
+        const matchL = line === 'All' || c.dataset.line === line;
+        const matchB = !onlyBio || c.dataset.hasBio === 'true';
+        const show = matchQ && matchL && matchB;
+        c.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (countEl) {
+        countEl.textContent = visible === cards.length
+          ? `Showing all ${cards.length} family members`
+          : `Showing ${visible} of ${cards.length} family members`;
+      }
+    }
+
+    qInput?.addEventListener('input', apply);
+    lineSel?.addEventListener('change', apply);
+    bioChk?.addEventListener('change', apply);
+    apply();
+  })();
+</script>

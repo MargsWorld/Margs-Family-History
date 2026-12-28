@@ -1,0 +1,115 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDates, withBase } from '../../lib/helpers';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('stories');
+  return stories.map((story) => ({
+    params: { slug: story.id },
+    props: { story },
+  }));
+}
+
+const { story } = Astro.props;
+const { Content } = await render(story);
+
+const allPeople = await getCollection('people');
+const peopleById = new Map(allPeople.map((p) => [p.id, p]));
+const related = (story.data.relatedPeople ?? [])
+  .map((id) => peopleById.get(id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+const sidebarParas = (story.data.sidebarNote ?? '')
+  .split(/\n{2,}/)
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const gallery = story.data.gallery ?? [];
+const hasSidebar = Boolean(story.data.coverImage || sidebarParas.length > 0 || related.length > 0);
+---
+
+<BaseLayout title={story.data.title} description={story.data.subtitle ?? story.data.category}>
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <a href={withBase('/stories/')}>Stories</a>
+    <span>›</span>
+    <span>{story.data.title}</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">{story.data.category}</p>
+        <h1 class="pg-page-title">{story.data.title}</h1>
+        {story.data.subtitle && <p class="pg-page-subtitle">{story.data.subtitle}</p>}
+      </div>
+      <a class="pg-btn" href={withBase(`/admin/#/collections/stories/entries/${story.id}`)}>Edit Story</a>
+    </div>
+  </header>
+
+  <div class:list={[hasSidebar && 'pg-article-grid']}>
+    <article class="pg-card">
+      <div class="pg-prose" style="max-width: none;">
+        <Content />
+      </div>
+    </article>
+
+    {hasSidebar && (
+      <aside class="pg-sidebar">
+        {story.data.coverImage && (
+          <figure
+            class="pg-portrait-card"
+            data-lightbox-src={withBase(story.data.coverImage)}
+            data-lightbox-caption={story.data.title}
+          >
+            <img src={withBase(story.data.coverImage)} alt={story.data.title} />
+          </figure>
+        )}
+
+        {sidebarParas.length > 0 && (
+          <div class="pg-callout">
+            <h2 class="pg-callout-title">Notes &amp; Summary</h2>
+            {sidebarParas.map((p) => <p>{p}</p>)}
+          </div>
+        )}
+
+        {related.length > 0 && (
+          <div class="pg-card">
+            <h2 class="pg-callout-title" style="margin-bottom: 12px;">People in This Story</h2>
+            <div class="pg-relations-links">
+              {related.map((p) => {
+                const dates = formatDates(p.data.birthYear, p.data.deathYear);
+                return (
+                  <a class="pg-person-chip" href={withBase(`/people/${p.id}/`)}>
+                    <span>{p.data.displayName || p.data.name}</span>
+                    {dates && <small style="color: var(--pg-gold);">({dates})</small>}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </aside>
+    )}
+  </div>
+
+  {gallery.length > 1 && (
+    <section class="pg-section">
+      <h2 class="pg-section-title">Photographs &amp; Images</h2>
+      <div class="pg-photo-grid">
+        {gallery.map((item, idx) => (
+          <figure
+            class="pg-photo-frame pg-photo-frame--natural"
+            data-lightbox-src={withBase(item.image)}
+            data-lightbox-caption={item.caption || `${story.data.title} — image ${idx + 1}`}
+          >
+            <img src={withBase(item.image)} alt={item.caption || `${story.data.title} image ${idx + 1}`} loading="lazy" />
+            {item.caption && <figcaption class="pg-photo-caption">{item.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,38 @@
+name: Build Check (New Site)
+
+# IMPORTANT: This workflow ONLY verifies the build on the `main` branch.
+# It intentionally does NOT deploy to GitHub Pages, so the original Apple iWeb site
+# stays 100% live and untouched on `hosting` -> https://margsworld.github.io/Margs-Family-History/
+# The new site deploys automatically to Cloudflare Pages -> https://margs-family-history.pages.dev/
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro site
+        run: npm run build
+        env:
+          ASTRO_SITE: https://margs-family-history.pages.dev
+          ASTRO_BASE: /
+          PUBLIC_ADMIN_WORKER_URL: https://margs-family-admin.danparise.workers.dev

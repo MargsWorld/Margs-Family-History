@@ -1,0 +1,209 @@
+---
+import '../styles/photogray.css';
+import '../styles/admin.css';
+import { withBase } from '../lib/helpers';
+
+const bgStyle = [
+  `--pg-browser-bg: url('${withBase('/theme/PhotoGray_browser_bg-2.jpg')}')`,
+  `--pg-shell-bg: url('${withBase('/theme/PhotoGray_bg_c-1.jpg')}')`,
+  `--pg-spotlight-bg: url('${withBase('/theme/Darkroom_spotlight.jpg')}')`,
+  `--pg-nav-bg: url('${withBase('/theme/PhotoGray_nav_bg.png')}')`,
+].join('; ');
+
+const config = {
+  base: withBase('/'),
+  snapshotUrl: withBase('/admin-data.json'),
+  cmsFallbackUrl: withBase('/admin/cms/'),
+  workerUrl: (import.meta.env.PUBLIC_ADMIN_WORKER_URL || 'https://margs-family-admin.danparise.workers.dev').replace(/\/+$/, ''),
+  repoOwner: 'MargsWorld',
+  repoName: 'Margs-Family-History',
+  repoBranch: 'main',
+};
+---
+
+<!doctype html>
+<html lang="en" style={bgStyle}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Admin Editor | Marg’s Family History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="adm-shell">
+      <header class="adm-topbar">
+        <div class="adm-brand">
+          <h1>Family History Editor</h1>
+          <span>Add family members · drag &amp; drop photos · edit stories</span>
+        </div>
+
+        <div class="adm-topbar-actions">
+          <div class="adm-deploy-pill" id="adm-deploy-pill" hidden>
+            <span class="adm-status-dot"></span>
+            <span id="adm-deploy-text">Publishing…</span>
+          </div>
+          <div class="adm-status is-warn" id="adm-status">
+            <span class="adm-status-dot"></span>
+            <span id="adm-status-text">Checking connection…</span>
+          </div>
+          <a class="pg-btn" href={withBase('/help/')} target="_blank" rel="noopener">Help Guide</a>
+          <a class="pg-btn" href={withBase('/')}>← Back to Site</a>
+        </div>
+      </header>
+
+      <nav class="adm-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="adm-tab" role="tab" data-tab="tree" aria-selected="true">
+          Family Tree Editor
+        </button>
+        <button type="button" class="adm-tab" role="tab" data-tab="people" aria-selected="false">
+          People &amp; Biographies
+        </button>
+        <button type="button" class="adm-tab" role="tab" data-tab="stories" aria-selected="false">
+          Stories &amp; Ephemera
+        </button>
+        <button type="button" class="adm-tab" role="tab" data-tab="pages" aria-selected="false">
+          Site Pages &amp; Settings
+        </button>
+      </nav>
+
+      <main class="adm-body">
+        <!-- Family Password Banner (shown when Cloudflare Worker proxy URL is configured) -->
+        <div class="pg-card adm-connect-banner" id="adm-worker-banner" hidden>
+          <div>
+            <strong style="color: var(--pg-gold-bright);" id="adm-worker-banner-title">Enter Family Password to Edit</strong>
+            <div class="adm-hint" id="adm-worker-banner-hint">
+              Your edits save straight to GitHub and automatically update the live website in about 1 minute.
+            </div>
+          </div>
+          <div class="adm-connect-form">
+            <input type="password" id="adm-worker-pass" class="pg-input" placeholder="Family password…" style="width: 220px;" autocomplete="current-password" />
+            <button type="button" class="pg-btn pg-btn--primary" id="adm-worker-login">Sign In</button>
+            <button type="button" class="pg-btn" id="adm-worker-logout" hidden>Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Direct GitHub Token Banner (fallback when running on GitHub Pages without a Worker URL) -->
+        <div class="pg-card adm-connect-banner" id="adm-github-banner" hidden>
+          <div>
+            <strong style="color: var(--pg-gold-bright);">Connect to GitHub to Save Changes</strong>
+            <div class="adm-hint">
+              Paste your Fine-Grained GitHub Token once (scoped to <code>MargsWorld/Margs-Family-History</code>, Contents: Read &amp; write). It stays saved in this browser.
+            </div>
+          </div>
+          <div class="adm-connect-form">
+            <input type="password" id="adm-gh-token" class="pg-input" placeholder="github_pat_…" style="width: 240px;" />
+            <button type="button" class="pg-btn pg-btn--primary" id="adm-gh-connect">Connect</button>
+            <button type="button" class="pg-btn" id="adm-gh-logout" hidden>Sign Out</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: VISUAL FAMILY TREE EDITOR -->
+        <section id="tab-tree" role="tabpanel">
+          <div class="pg-card adm-tree-toolbar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <label class="ft-label" for="adm-tree-root" style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--pg-gold);">Center:</label>
+              <select id="adm-tree-root" class="pg-select" style="max-width:220px;"></select>
+              <input type="search" id="adm-tree-search" class="pg-input" placeholder="Find person…" style="width:170px;" />
+              <button type="button" class="pg-pill" id="adm-tree-zoom-out">−</button>
+              <span id="adm-tree-zoom-lbl" style="min-width:42px;text-align:center;font-size:0.82rem;color:var(--pg-text-muted);">70%</span>
+              <button type="button" class="pg-pill" id="adm-tree-zoom-in">+</button>
+              <button type="button" class="pg-pill" id="adm-tree-fit">Fit All</button>
+            </div>
+            <button type="button" class="pg-btn pg-btn--primary" id="adm-tree-add-root">+ Add New Person</button>
+          </div>
+
+          <p class="adm-tree-hint" style="margin: 0 0 10px;">
+            Tip: Click anyone to edit or add their child/parent/spouse — or <strong>drag one person card onto another</strong> to link them together!
+          </p>
+
+          <div class="adm-tree-stage" id="adm-tree-stage">
+            <div id="adm-tree-world" style="position:absolute;top:0;left:0;transform-origin:0 0;">
+              <svg id="adm-tree-lines" style="position:absolute;top:0;left:0;pointer-events:none;overflow:visible;"></svg>
+              <div id="adm-tree-nodes" style="position:relative;"></div>
+            </div>
+
+            <aside class="ft-drawer pg-card" id="adm-tree-drawer" hidden>
+              <button type="button" class="ft-drawer-close" id="adm-tree-drawer-close" aria-label="Close">&times;</button>
+              <div id="adm-tree-drawer-body"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TAB 2: PEOPLE & BIOGRAPHIES -->
+        <section id="tab-people" role="tabpanel" hidden>
+          <div class="adm-split">
+            <aside class="pg-card adm-list-panel">
+              <button type="button" class="pg-btn pg-btn--primary" id="adm-people-new" style="width:100%;">+ Add Family Member</button>
+              <input type="search" id="adm-people-search" class="pg-input" placeholder="Search people…" />
+              <div class="adm-list-scroll" id="adm-people-list"></div>
+            </aside>
+            <div class="pg-card adm-editor" id="adm-people-editor">
+              <div style="padding:40px 20px;text-align:center;color:var(--pg-text-muted);font-style:italic;">
+                Select a person on the left to edit their biography &amp; photos, or click <strong>+ Add Family Member</strong>.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: STORIES & EPHEMERA -->
+        <section id="tab-stories" role="tabpanel" hidden>
+          <div class="adm-split">
+            <aside class="pg-card adm-list-panel">
+              <button type="button" class="pg-btn pg-btn--primary" id="adm-stories-new" style="width:100%;">+ Add New Story</button>
+              <input type="search" id="adm-stories-search" class="pg-input" placeholder="Search stories…" />
+              <div class="adm-list-scroll" id="adm-stories-list"></div>
+            </aside>
+            <div class="pg-card adm-editor" id="adm-stories-editor">
+              <div style="padding:40px 20px;text-align:center;color:var(--pg-text-muted);font-style:italic;">
+                Select a story on the left to edit it, or click <strong>+ Add New Story</strong>.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SITE PAGES & SETTINGS -->
+        <section id="tab-pages" role="tabpanel" hidden>
+          <div class="pg-pills" id="adm-pages-subtabs" style="margin-bottom: 16px;">
+            <button type="button" class="pg-pill" data-page="welcome" aria-pressed="true">Welcome Page</button>
+            <button type="button" class="pg-pill" data-page="photos" aria-pressed="false">War Photo Gallery</button>
+            <button type="button" class="pg-pill" data-page="bibliography" aria-pressed="false">Bibliography</button>
+            <button type="button" class="pg-pill" data-page="site-settings" aria-pressed="false">Site Settings</button>
+          </div>
+          <div class="pg-card adm-editor" id="adm-pages-editor"></div>
+        </section>
+      </main>
+
+      <footer class="pg-footer">
+        <div>Marg’s Family History — Self-Manageable Editor (auto-resizes photos &amp; backs up every edit)</div>
+        <div class="pg-footer-links">
+          <a href={withBase('/admin/cms/')}>Open Sveltia CMS (Fallback)</a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Relationship Confirmation Modal (when dragging one person onto another on the Tree) -->
+    <div class="adm-modal-backdrop" id="adm-link-modal" hidden>
+      <div class="adm-modal">
+        <h2 style="margin:0 0 8px;color:var(--pg-gold-bright);font-size:1.25rem;" id="adm-link-title">Link Family Members</h2>
+        <p style="margin:0 0 16px;color:#e6e6e6;" id="adm-link-desc"></p>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="adm-link-actions"></div>
+        <div style="margin-top:14px;text-align:right;">
+          <button type="button" class="pg-btn" id="adm-link-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-toast" id="adm-toast" hidden></div>
+
+    <script id="adm-config" type="application/json" set:html={JSON.stringify(config)}></script>
+    <script>
+      import '../scripts/admin-app.js';
+    </script>
+  </body>
+</html>

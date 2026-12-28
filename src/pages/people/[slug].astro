@@ -1,0 +1,232 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { extractExcerpt, formatDates, generationLabel, withBase } from '../../lib/helpers';
+import { computeGenerations } from '../../lib/tree';
+
+export async function getStaticPaths() {
+  const people = await getCollection('people');
+  return people.map((person) => ({
+    params: { slug: person.id },
+    props: { person },
+  }));
+}
+
+const { person } = Astro.props;
+const { Content } = await render(person);
+
+const allPeople = await getCollection('people');
+const peopleById = new Map(allPeople.map((p) => [p.id, p]));
+const allStories = await getCollection('stories');
+const siteEntry = await getEntry('settings', 'site');
+const genMap = computeGenerations(allPeople, siteEntry?.data.defaultTreeRoot || 'margaret-helen-stait');
+const personGen = genMap.get(person.id) ?? person.data.generation;
+
+const father = person.data.father ? peopleById.get(person.data.father) : undefined;
+const mother = person.data.mother ? peopleById.get(person.data.mother) : undefined;
+const spouses = (person.data.spouses ?? [])
+  .map((id) => peopleById.get(id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+const children = allPeople.filter(
+  (p) => p.data.father === person.id || p.data.mother === person.id
+);
+
+const relatedStories = allStories.filter(
+  (s) =>
+    (s.data.relatedPeople ?? []).includes(person.id) ||
+    person.data.featuredStory === s.id
+);
+
+const dates = formatDates(person.data.birthYear, person.data.deathYear);
+const sidebarParas = (person.data.sidebarNote ?? '')
+  .split(/\n{2,}/)
+  .map((s) => s.trim())
+  .filter(Boolean);
+const gallery = person.data.gallery ?? [];
+const hasBody = Boolean((person.body ?? '').trim());
+---
+
+<BaseLayout
+  title={person.data.displayName || person.data.name}
+  description={`${person.data.name}${dates ? ` (${dates})` : ''} — ${person.data.familyLine || ''} family history.`}
+>
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <a href={withBase('/family-tree/')}>Family Tree</a>
+    <span>›</span>
+    <span>{person.data.displayName || person.data.name}</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;">
+      <div>
+        <p class="pg-eyebrow">
+          {person.data.familyLine || 'Family'} Line · {generationLabel(personGen)}
+        </p>
+        <h1 class="pg-page-title">{person.data.displayName || person.data.name}</h1>
+        {(dates || person.data.birthPlace) && (
+          <p class="pg-page-subtitle">
+            {dates}
+            {dates && person.data.birthPlace ? ' · ' : ''}
+            {person.data.birthPlace}
+          </p>
+        )}
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <a class="pg-btn" href={withBase(`/family-tree/?focus=${person.id}`)}>
+          View on Family Tree →
+        </a>
+        <a class="pg-btn" href={withBase(`/admin/#/collections/people/entries/${person.id}`)}>
+          Edit Profile
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="pg-article-grid">
+    <div>
+      {hasBody ? (
+        <article class="pg-card">
+          <div class="pg-prose" style="max-width: none;">
+            <Content />
+          </div>
+        </article>
+      ) : (
+        <div class="pg-card">
+          <p style="margin: 0 0 12px; color: var(--pg-text-muted); font-style: italic;">
+            {relatedStories.length > 0
+              ? `${person.data.name} doesn’t have a separate biography page yet — explore the linked family stories below to read more.`
+              : `No biography has been written for ${person.data.name} yet. You can add stories and photos anytime through the Admin editor.`}
+          </p>
+          <a class="pg-btn" href={withBase(`/admin/#/collections/people/entries/${person.id}`)}>Add a Story via Admin</a>
+        </div>
+      )}
+
+      {relatedStories.length > 0 && (
+        <section class="pg-section" style="margin-top: 26px; padding-top: 20px;">
+          <h2 class="pg-section-title">Related Stories &amp; Records</h2>
+          <div style="display: grid; gap: 12px;">
+            {relatedStories.map((story) => (
+              <a class="pg-card pg-related-story" href={withBase(`/stories/${story.id}/`)}>
+                <div style="display:flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <strong style="font-size: 1.05rem; color: #fff;">{story.data.title}</strong>
+                  <span class="pg-badge">{story.data.category}</span>
+                </div>
+                <p style="margin: 6px 0 0; font-size: 0.88rem; color: var(--pg-text-muted);">
+                  {extractExcerpt(story.body, story.data.sidebarNote || '', 155)}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+
+    <aside class="pg-sidebar">
+      {person.data.portrait && (
+        <figure
+          class="pg-portrait-card"
+          data-lightbox-src={withBase(person.data.portrait)}
+          data-lightbox-caption={person.data.name}
+        >
+          <img src={withBase(person.data.portrait)} alt={person.data.name} />
+        </figure>
+      )}
+
+      {sidebarParas.length > 0 && (
+        <div class="pg-callout">
+          <h2 class="pg-callout-title">
+            {sidebarParas[0].toLowerCase().includes('what you should know')
+              ? 'What You Should Know'
+              : 'Quick Facts & Notes'}
+          </h2>
+          {sidebarParas
+            .filter((p, i) => !(i === 0 && p.toLowerCase() === 'what you should know'))
+            .map((p) => <p>{p}</p>)}
+        </div>
+      )}
+
+      <div class="pg-card">
+        <h2 class="pg-callout-title" style="margin-bottom: 12px;">Family Connections</h2>
+        <ul class="pg-relations-list">
+          {(father || mother) && (
+            <li class="pg-relations-row">
+              <span class="pg-relations-label">Parents</span>
+              <div class="pg-relations-links">
+                {father && (
+                  <a class="pg-person-chip" href={withBase(`/people/${father.id}/`)}>
+                    {father.data.name}
+                  </a>
+                )}
+                {mother && (
+                  <a class="pg-person-chip" href={withBase(`/people/${mother.id}/`)}>
+                    {mother.data.name}
+                  </a>
+                )}
+              </div>
+            </li>
+          )}
+
+          {spouses.length > 0 && (
+            <li class="pg-relations-row">
+              <span class="pg-relations-label">{spouses.length === 1 ? 'Spouse' : 'Spouses'}</span>
+              <div class="pg-relations-links">
+                {spouses.map((sp) => (
+                  <a class="pg-person-chip" href={withBase(`/people/${sp.id}/`)}>
+                    {sp.data.name}
+                  </a>
+                ))}
+              </div>
+            </li>
+          )}
+
+          {children.length > 0 && (
+            <li class="pg-relations-row">
+              <span class="pg-relations-label">{children.length === 1 ? 'Child' : 'Children'}</span>
+              <div class="pg-relations-links">
+                {children.map((ch) => (
+                  <a class="pg-person-chip" href={withBase(`/people/${ch.id}/`)}>
+                    {ch.data.name}
+                  </a>
+                ))}
+              </div>
+            </li>
+          )}
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  {gallery.length > 1 && (
+    <section class="pg-section">
+      <h2 class="pg-section-title">Photographs &amp; Keepsakes</h2>
+      <div class="pg-photo-grid">
+        {gallery.map((item, idx) => (
+          <figure
+            class="pg-photo-frame pg-photo-frame--natural"
+            data-lightbox-src={withBase(item.image)}
+            data-lightbox-caption={item.caption || `${person.data.name} — photo ${idx + 1}`}
+          >
+            <img src={withBase(item.image)} alt={item.caption || `${person.data.name} photo ${idx + 1}`} loading="lazy" />
+            {item.caption && <figcaption class="pg-photo-caption">{item.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .pg-related-story {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 16px 18px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .pg-related-story:hover {
+    border-color: var(--pg-gold);
+    background: var(--pg-surface-hover);
+  }
+</style>

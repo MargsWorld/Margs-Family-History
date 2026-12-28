@@ -1,0 +1,130 @@
+---
+import { withBase } from '../lib/helpers';
+const indexUrl = withBase('/search-index.json');
+---
+
+<div class="pg-search-backdrop" id="pg-search-modal" role="dialog" aria-modal="true" aria-label="Search family history" data-index-url={indexUrl}>
+  <div class="pg-search-dialog">
+    <div class="pg-search-head">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bb9e51" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        id="pg-search-input"
+        class="pg-search-input"
+        placeholder="Search people, surnames, dates, or stories…"
+        autocomplete="off"
+      />
+      <button type="button" class="pg-pill" id="pg-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="pg-search-results" id="pg-search-results">
+      <div class="pg-search-empty">Type a name (like “Doris”, “Stait”, or “1943”) to search…</div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('pg-search-modal');
+    const openBtn = document.getElementById('pg-search-open');
+    const closeBtn = document.getElementById('pg-search-close');
+    const input = document.getElementById('pg-search-input');
+    const results = document.getElementById('pg-search-results');
+    if (!modal || !input || !results) return;
+
+    let indexData = null;
+    let loading = false;
+
+    async function ensureIndex() {
+      if (indexData || loading) return;
+      loading = true;
+      try {
+        const res = await fetch(modal.dataset.indexUrl);
+        indexData = await res.json();
+      } catch (e) {
+        indexData = [];
+      } finally {
+        loading = false;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function render(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!indexData) {
+        results.innerHTML = '<div class="pg-search-empty">Loading family archive…</div>';
+        return;
+      }
+      if (!q) {
+        const featured = indexData.slice(0, 8);
+        results.innerHTML = featured.map(item =>
+          `<a class="pg-search-item" href="${escapeHtml(item.url)}">
+            <div class="pg-search-item-top">
+              <span class="pg-search-item-title">${escapeHtml(item.title)}</span>
+              <span class="pg-search-item-meta">${escapeHtml(item.type)}</span>
+            </div>
+            ${item.snippet ? `<span class="pg-search-item-snippet">${escapeHtml(item.snippet)}</span>` : ''}
+          </a>`
+        ).join('');
+        return;
+      }
+
+      const terms = q.split(/\s+/).filter(Boolean);
+      const matches = [];
+      for (const item of indexData) {
+        const hay = `${item.title} ${item.dates || ''} ${item.familyLine || ''} ${item.category || ''} ${item.snippet || ''} ${item.text || ''}`.toLowerCase();
+        if (terms.every(t => hay.includes(t))) {
+          const score = item.title.toLowerCase().includes(q) ? 10 : (item.title.toLowerCase().includes(terms[0]) ? 5 : 1);
+          matches.push({ item, score });
+        }
+      }
+      matches.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title));
+
+      if (!matches.length) {
+        results.innerHTML = `<div class="pg-search-empty">No matches for “${escapeHtml(query)}”. Try a surname or broader term.</div>`;
+        return;
+      }
+
+      results.innerHTML = matches.slice(0, 24).map(({ item }) =>
+        `<a class="pg-search-item" href="${escapeHtml(item.url)}">
+          <div class="pg-search-item-top">
+            <span class="pg-search-item-title">${escapeHtml(item.title)} ${item.dates ? `<small style="color:#bb9e51">(${escapeHtml(item.dates)})</small>` : ''}</span>
+            <span class="pg-search-item-meta">${escapeHtml(item.type)}</span>
+          </div>
+          ${item.snippet ? `<span class="pg-search-item-snippet">${escapeHtml(item.snippet)}</span>` : ''}
+        </a>`
+      ).join('');
+    }
+
+    async function openModal() {
+      modal.classList.add('is-open');
+      input.focus();
+      await ensureIndex();
+      render(input.value);
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+    }
+
+    openBtn && openBtn.addEventListener('click', openModal);
+    closeBtn && closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    input.addEventListener('input', () => render(input.value));
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        modal.classList.contains('is-open') ? closeModal() : openModal();
+      } else if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+  })();
+</script>

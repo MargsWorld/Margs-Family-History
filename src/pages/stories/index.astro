@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { extractExcerpt, withBase } from '../../lib/helpers';
+
+const stories = (await getCollection('stories')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const categories = [
+  'All',
+  'Couple Biographies',
+  'Family Origins',
+  'War & Service',
+  'Stories & Yarns',
+  'Ephemera & Records',
+];
+---
+
+<BaseLayout title="Stories & Ephemera" description="Family histories, couple biographies, war yarns, trials, and historical ephemera.">
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <span>Stories</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">Family Archive</p>
+        <h1 class="pg-page-title">Stories &amp; Ephemera</h1>
+        <p class="pg-page-subtitle">{stories.length} family histories, couple biographies, war stories, and archival records.</p>
+      </div>
+      <a class="pg-btn pg-btn--primary" href={withBase('/admin/#/collections/stories/new')}>+ Add New Story</a>
+    </div>
+  </header>
+
+  <div class="pg-controls" style="flex-direction: column; align-items: stretch;">
+    <div class="pg-pills" id="story-cat-pills" role="group" aria-label="Filter by category">
+      {categories.map((cat, i) => (
+        <button type="button" class="pg-pill" data-cat={cat} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {cat}
+        </button>
+      ))}
+    </div>
+    <input type="search" id="story-filter-input" class="pg-input" placeholder="Filter stories by title or keyword…" style="max-width: 400px;" />
+  </div>
+
+  <div class="pg-stories-grid" id="stories-grid">
+    {stories.map((story) => {
+      const excerpt = extractExcerpt(story.body, story.data.sidebarNote || '', 150);
+      return (
+        <a
+          class="pg-card pg-story-card"
+          href={withBase(`/stories/${story.id}/`)}
+          data-cat={story.data.category}
+          data-search={`${story.data.title} ${story.data.category} ${excerpt}`.toLowerCase()}
+        >
+          {story.data.coverImage && (
+            <div class="pg-story-thumb">
+              <img src={withBase(story.data.coverImage)} alt={story.data.title} loading="lazy" />
+            </div>
+          )}
+          <div class="pg-story-body">
+            <span class="pg-badge">{story.data.category}</span>
+            <h2 class="pg-story-title">{story.data.title}</h2>
+            {excerpt && <p class="pg-story-excerpt">{excerpt}</p>}
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</BaseLayout>
+
+<style>
+  .pg-stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .pg-story-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+  .pg-story-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--pg-gold);
+    background: var(--pg-surface-hover);
+    color: #fff;
+  }
+  .pg-story-thumb {
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 3px;
+    overflow: hidden;
+    background: #141414;
+    aspect-ratio: 16 / 10;
+  }
+  .pg-story-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pg-story-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .pg-story-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1.28;
+  }
+  .pg-story-excerpt {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--pg-text-muted);
+    line-height: 1.5;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const pills = document.querySelectorAll('#story-cat-pills .pg-pill');
+    const input = document.getElementById('story-filter-input');
+    const cards = document.querySelectorAll('#stories-grid .pg-story-card');
+    let activeCat = 'All';
+
+    function applyFilter() {
+      const q = (input?.value || '').trim().toLowerCase();
+      cards.forEach((card) => {
+        const matchCat = activeCat === 'All' || card.dataset.cat === activeCat;
+        const matchQ = !q || (card.dataset.search || '').includes(q);
+        card.style.display = matchCat && matchQ ? '' : 'none';
+      });
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        activeCat = pill.dataset.cat || 'All';
+        pills.forEach((p) => p.setAttribute('aria-pressed', p === pill ? 'true' : 'false'));
+        applyFilter();
+      });
+    });
+
+    input?.addEventListener('input', applyFilter);
+  })();
+</script>

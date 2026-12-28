@@ -1,0 +1,76 @@
+<div class="pg-lightbox" id="pg-lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button type="button" class="pg-lightbox-close" id="pg-lb-close" aria-label="Close image viewer">&times;</button>
+  <button type="button" class="pg-lightbox-prev" id="pg-lb-prev" aria-label="Previous image">&#8249;</button>
+  <div class="pg-lightbox-inner">
+    <img class="pg-lightbox-img" id="pg-lb-img" src="" alt="" />
+    <div class="pg-lightbox-caption" id="pg-lb-caption"></div>
+  </div>
+  <button type="button" class="pg-lightbox-next" id="pg-lb-next" aria-label="Next image">&#8250;</button>
+</div>
+
+<script is:inline>
+  (() => {
+    const lb = document.getElementById('pg-lightbox');
+    const lbImg = document.getElementById('pg-lb-img');
+    const lbCap = document.getElementById('pg-lb-caption');
+    const btnClose = document.getElementById('pg-lb-close');
+    const btnPrev = document.getElementById('pg-lb-prev');
+    const btnNext = document.getElementById('pg-lb-next');
+    if (!lb || !lbImg || !lbCap) return;
+
+    let items = [];
+    let current = 0;
+
+    function collectItems() {
+      const els = document.querySelectorAll('[data-lightbox-src], .pg-prose img');
+      const seen = new Set();
+      items = [];
+      els.forEach((el) => {
+        const src = el.getAttribute('data-lightbox-src') || el.getAttribute('src');
+        if (!src || seen.has(src)) return;
+        seen.add(src);
+        const cap = el.getAttribute('data-lightbox-caption') || el.getAttribute('alt') || '';
+        items.push({ src, cap });
+      });
+    }
+
+    function show(idx) {
+      if (!items.length) return;
+      current = (idx + items.length) % items.length;
+      const item = items[current];
+      lbImg.src = item.src;
+      lbImg.alt = item.cap;
+      lbCap.textContent = item.cap;
+      btnPrev.style.display = items.length > 1 ? 'grid' : 'none';
+      btnNext.style.display = items.length > 1 ? 'grid' : 'none';
+      lb.classList.add('is-open');
+    }
+
+    function close() {
+      lb.classList.remove('is-open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-lightbox-src], .pg-prose img');
+      if (!target) return;
+      e.preventDefault();
+      collectItems();
+      const src = target.getAttribute('data-lightbox-src') || target.getAttribute('src');
+      const idx = items.findIndex((x) => x.src === src);
+      show(idx >= 0 ? idx : 0);
+    });
+
+    btnClose && btnClose.addEventListener('click', close);
+    btnPrev && btnPrev.addEventListener('click', () => show(current - 1));
+    btnNext && btnNext.addEventListener('click', () => show(current + 1));
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+  })();
+</script>

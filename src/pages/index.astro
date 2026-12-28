@@ -1,0 +1,139 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/helpers';
+import { computeGenerations, hasStoryContent } from '../lib/tree';
+
+const welcome = await getEntry('pages', 'welcome');
+if (!welcome) throw new Error('Missing src/content/pages/welcome.md');
+const { Content } = await render(welcome);
+
+const allPeople = await getCollection('people');
+const allStories = await getCollection('stories');
+const siteEntry = await getEntry('settings', 'site');
+const genMap = computeGenerations(allPeople, siteEntry?.data.defaultTreeRoot || 'margaret-helen-stait');
+const genCount = new Set(genMap.values()).size;
+const bioCount = allPeople.filter((p) => hasStoryContent(p) || p.data.featuredStory).length;
+const gallery = welcome.data.gallery ?? [];
+---
+
+<BaseLayout title={welcome.data.title} description={welcome.data.description ?? undefined}>
+  <section class="pg-page-header" style="text-align: center; border-bottom-color: rgba(187,158,81,0.35);">
+    <p class="pg-eyebrow">{welcome.data.subtitle ?? 'Family History & Stories'}</p>
+    <h1 class="pg-page-title">{welcome.data.title}</h1>
+  </section>
+
+  <section class="pg-home-hero">
+    <div class="pg-card pg-home-letter">
+      <div class="pg-prose" style="max-width: none;">
+        <Content />
+      </div>
+      <div class="pg-home-cta">
+        <a class="pg-btn pg-btn--primary" href={withBase('/family-tree/')}>Explore Interactive Family Tree →</a>
+        <a class="pg-btn" href={withBase('/people/')}>Browse {allPeople.length} Ancestors</a>
+        <a class="pg-btn" href={withBase('/stories/')}>Read {allStories.length} Family Stories</a>
+        <a class="pg-btn" href={withBase('/admin/#/collections/pages/entries/welcome')}>Edit Welcome Page</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-home-cards" aria-label="Archive highlights">
+    <a class="pg-card pg-home-stat" href={withBase('/family-tree/')}>
+      <span class="pg-home-stat-num">{allPeople.length}</span>
+      <span class="pg-home-stat-label">People on the Tree</span>
+      <span class="pg-home-stat-sub">{genCount} generations · zoom, search &amp; explore</span>
+    </a>
+    <a class="pg-card pg-home-stat" href={withBase('/people/')}>
+      <span class="pg-home-stat-num">{bioCount}</span>
+      <span class="pg-home-stat-label">Illustrated Profiles</span>
+      <span class="pg-home-stat-sub">Biographies, dates &amp; linked families</span>
+    </a>
+    <a class="pg-card pg-home-stat" href={withBase('/stories/')}>
+      <span class="pg-home-stat-num">{allStories.length}</span>
+      <span class="pg-home-stat-label">Stories &amp; Records</span>
+      <span class="pg-home-stat-sub">Origins, WW1/WW2 yarns &amp; ephemera</span>
+    </a>
+    <a class="pg-card pg-home-stat" href={withBase('/photos/')}>
+      <span class="pg-home-stat-num">War</span>
+      <span class="pg-home-stat-label">Photo Album</span>
+      <span class="pg-home-stat-sub">John Stait &amp; the 2/3rd Independent Coy.</span>
+    </a>
+  </section>
+
+  {gallery.length > 0 && (
+    <section class="pg-section">
+      <h2 class="pg-section-title">Family Scrapbook</h2>
+      <div class="pg-photo-grid">
+        {gallery.map((item, idx) => (
+          <figure
+            class="pg-photo-frame pg-photo-frame--natural"
+            data-lightbox-src={withBase(item.image)}
+            data-lightbox-caption={item.caption || `Family scrapbook photo ${idx + 1}`}
+          >
+            <img src={withBase(item.image)} alt={item.caption || `Family scrapbook photo ${idx + 1}`} loading="lazy" />
+            {item.caption && <figcaption class="pg-photo-caption">{item.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .pg-home-letter {
+    padding: 28px 32px;
+    background: rgba(16, 16, 16, 0.72);
+    border-color: rgba(187, 158, 81, 0.35);
+  }
+  .pg-home-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .pg-home-cards {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .pg-home-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+    color: inherit;
+    text-align: center;
+    padding: 18px 16px;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+  .pg-home-stat:hover {
+    transform: translateY(-2px);
+    border-color: var(--pg-gold);
+    background: var(--pg-surface-hover);
+    color: #fff;
+  }
+  .pg-home-stat-num {
+    font-size: 1.9rem;
+    font-weight: 500;
+    color: var(--pg-gold-bright);
+    line-height: 1.1;
+  }
+  .pg-home-stat-label {
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #fff;
+  }
+  .pg-home-stat-sub {
+    font-size: 0.78rem;
+    color: var(--pg-text-muted);
+  }
+  @media (max-width: 600px) {
+    .pg-home-letter {
+      padding: 20px 18px;
+    }
+  }
+</style>

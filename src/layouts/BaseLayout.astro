@@ -1,0 +1,92 @@
+---
+import { getEntry } from 'astro:content';
+import '../styles/photogray.css';
+import Navbar from '../components/Navbar.astro';
+import SearchModal from '../components/SearchModal.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { withBase } from '../lib/helpers';
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+}
+
+const {
+  title,
+  description = "Margaret’s family history scrapbook: stories, ancestors, photographs, and interactive family tree.",
+  wide = false,
+} = Astro.props;
+
+const siteEntry = await getEntry('settings', 'site');
+const siteSettings = siteEntry?.data ?? {
+  siteTitle: 'Marg’s Family History',
+  siteTagline: 'Stories, Ancestors & Photographs',
+  footerText: 'Preserving our stories since 1997',
+  contactEmail: 'embrace@westnet.com.au',
+  defaultTreeRoot: 'margaret-helen-stait',
+};
+
+const fullTitle =
+  title === 'Marg’s Word'
+    ? `Marg’s Word — ${siteSettings.siteTitle}`
+    : `${title} | ${siteSettings.siteTitle}`;
+const currentPath = Astro.url.pathname;
+
+const bgStyle = [
+  `--pg-browser-bg: url('${withBase('/theme/PhotoGray_browser_bg-2.jpg')}')`,
+  `--pg-shell-bg: url('${withBase('/theme/PhotoGray_bg_c-1.jpg')}')`,
+  `--pg-spotlight-bg: url('${withBase('/theme/Darkroom_spotlight.jpg')}')`,
+  `--pg-nav-bg: url('${withBase('/theme/PhotoGray_nav_bg.png')}')`,
+].join('; ');
+---
+
+<!doctype html>
+<html lang="en" style={bgStyle}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class:list={['pg-shell', wide && 'pg-shell--wide']}>
+      <div class="pg-spotlight" aria-hidden="true"></div>
+      <Navbar
+        currentPath={currentPath}
+        siteTitle={siteSettings.siteTitle}
+        siteTagline={siteSettings.siteTagline}
+      />
+      <main class="pg-main">
+        <slot />
+      </main>
+      <footer class="pg-footer">
+        <div>
+          <strong>{siteSettings.siteTitle}</strong> — {siteSettings.footerText}
+          {siteSettings.contactEmail && (
+            <>
+              {' '}· <a href={`mailto:${siteSettings.contactEmail}`}>{siteSettings.contactEmail}</a>
+            </>
+          )}
+        </div>
+        <div class="pg-footer-links">
+          <a href={withBase('/family-tree/')}>Family Tree</a>
+          <a href={withBase('/people/')}>People</a>
+          <a href={withBase('/stories/')}>Stories</a>
+          <a href={withBase('/photos/')}>Photos</a>
+          <a href={withBase('/bibliography/')}>Bibliography</a>
+          <a href={withBase('/help/')}>Help</a>
+          <a class="pg-admin-link" href={withBase('/admin/')}>Edit Site (Admin)</a>
+        </div>
+      </footer>
+    </div>
+    <SearchModal />
+    <Lightbox />
+  </body>
+</html>

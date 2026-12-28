@@ -1,0 +1,274 @@
+backend:
+  name: github
+  repo: MargsWorld/Margs-Family-History
+  branch: main
+  # RECOMMENDED for zero-expiry login (never needs a token pasted again!):
+  # Deploy https://github.com/sveltia/sveltia-cms-auth on Cloudflare Workers (free)
+  # and uncomment the line below with your Worker URL:
+  # base_url: https://sveltia-cms-auth.YOUR-SUBDOMAIN.workers.dev
+
+site_url: https://margs-family-history.pages.dev/
+display_url: https://margs-family-history.pages.dev/
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+# Automatic client-side image optimization so Marg can drag in huge phone/scanner photos directly!
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 1800
+          height: 1800
+
+slug:
+  encoding: "ascii"
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: "people"
+    label: "Family Members"
+    label_singular: "Family Member"
+    folder: "src/content/people"
+    create: true
+    extension: "md"
+    slug: "{{name}}"
+    identifier_field: "name"
+    summary: "{{name}} ({{birthYear}}–{{deathYear}}) · {{familyLine}}"
+    sortable_fields: ["name", "familyLine", "birthYear"]
+    description: "Add or edit any person on the family tree. Connecting Father, Mother, and Spouse automatically places ancestors on the right and children/grandchildren on the left!"
+    fields:
+      - name: "name"
+        label: "Full Name"
+        widget: "string"
+        hint: "Example: Doris Helena Rose Lewis"
+      - name: "displayName"
+        label: "Display Name (optional)"
+        widget: "string"
+        required: false
+        hint: "Leave blank to use Full Name above."
+      - name: "birthYear"
+        label: "Birth Year"
+        widget: "string"
+        required: false
+        hint: "Example: 1890 or ca. 1781"
+      - name: "deathYear"
+        label: "Death Year"
+        widget: "string"
+        required: false
+        hint: "Leave blank if still living or unknown."
+      - name: "birthPlace"
+        label: "Birthplace (optional)"
+        widget: "string"
+        required: false
+        hint: "Example: Woollahra, Sydney"
+      - name: "familyLine"
+        label: "Family Line"
+        widget: "select"
+        default: "Stait"
+        options:
+          - "Stait"
+          - "Benson"
+          - "Edgar"
+          - "Leckey"
+          - "Lewis"
+          - "Brimble"
+          - "McKeown"
+          - "Moran"
+          - "McManus"
+          - "Bradley"
+          - "Thompson"
+          - "Cudbold"
+          - "Hayward"
+          - "Walker"
+          - "Other"
+      - name: "father"
+        label: "Father (links automatically on Family Tree)"
+        widget: "relation"
+        collection: "people"
+        value_field: "{{slug}}"
+        search_fields: ["name", "birthYear"]
+        display_fields: ["name"]
+        required: false
+        hint: "Pick this person's father from the list, if known."
+      - name: "mother"
+        label: "Mother (links automatically on Family Tree)"
+        widget: "relation"
+        collection: "people"
+        value_field: "{{slug}}"
+        search_fields: ["name", "birthYear"]
+        display_fields: ["name"]
+        required: false
+        hint: "Pick this person's mother from the list, if known."
+      - name: "spouses"
+        label: "Spouse(s)"
+        widget: "relation"
+        collection: "people"
+        multiple: true
+        value_field: "{{slug}}"
+        search_fields: ["name", "birthYear"]
+        display_fields: ["name"]
+        required: false
+      - name: "portrait"
+        label: "Main Portrait Photo"
+        widget: "image"
+        required: false
+        hint: "Drag and drop any photo here — large photos are automatically resized and optimized!"
+      - name: "sidebarNote"
+        label: "“What You Should Know” Summary Box"
+        widget: "text"
+        required: false
+        hint: "Short key facts shown in the gold-bordered box on their page."
+      - name: "gallery"
+        label: "Extra Photos & Keepsakes"
+        widget: "list"
+        required: false
+        summary: "{{fields.caption}}"
+        hint: "Drag and drop to upload photos, and drag rows up or down to reorder them."
+        fields:
+          - name: "image"
+            label: "Photo"
+            widget: "image"
+          - name: "caption"
+            label: "Caption"
+            widget: "string"
+            required: false
+      - name: "body"
+        label: "Biography / Story"
+        widget: "markdown"
+        required: false
+        hint: "Write or paste their story here. You can drag photos right into the editor!"
+
+  - name: "stories"
+    label: "Stories & Ephemera"
+    label_singular: "Story"
+    folder: "src/content/stories"
+    create: true
+    extension: "md"
+    slug: "{{title}}"
+    identifier_field: "title"
+    summary: "{{title}} · {{category}}"
+    description: "Family origins, couple biographies, WW1/WW2 yarns, newspaper clippings, and keepsake pages."
+    fields:
+      - name: "title"
+        label: "Title"
+        widget: "string"
+      - name: "subtitle"
+        label: "Subtitle (optional)"
+        widget: "string"
+        required: false
+      - name: "category"
+        label: "Category"
+        widget: "select"
+        default: "Stories & Yarns"
+        options:
+          - "Couple Biographies"
+          - "Family Origins"
+          - "War & Service"
+          - "Stories & Yarns"
+          - "Ephemera & Records"
+      - name: "relatedPeople"
+        label: "People Mentioned in This Story"
+        widget: "relation"
+        collection: "people"
+        multiple: true
+        value_field: "{{slug}}"
+        search_fields: ["name", "familyLine"]
+        display_fields: ["name"]
+        required: false
+        hint: "Selecting people automatically links this story on their profile page!"
+      - name: "coverImage"
+        label: "Cover Photo"
+        widget: "image"
+        required: false
+        hint: "Drag and drop a photo here — large photos are automatically resized."
+      - name: "sidebarNote"
+        label: "Sidebar Notes (optional)"
+        widget: "text"
+        required: false
+      - name: "gallery"
+        label: "Photo Gallery"
+        widget: "list"
+        required: false
+        summary: "{{fields.caption}}"
+        hint: "Drag rows up or down to reorder photos."
+        fields:
+          - name: "image"
+            label: "Photo"
+            widget: "image"
+          - name: "caption"
+            label: "Caption"
+            widget: "string"
+            required: false
+      - name: "body"
+        label: "Story Text"
+        widget: "markdown"
+        required: false
+
+  - name: "pages"
+    label: "Site Pages & Settings"
+    files:
+      - name: "welcome"
+        label: "Welcome Page (Marg’s Word)"
+        file: "src/content/pages/welcome.md"
+        fields:
+          - { name: "title", label: "Page Title", widget: "string" }
+          - { name: "subtitle", label: "Subtitle", widget: "string", required: false }
+          - { name: "description", label: "Short Description", widget: "text", required: false }
+          - name: "gallery"
+            label: "Welcome Scrapbook Photos"
+            widget: "list"
+            required: false
+            summary: "{{fields.caption}}"
+            fields:
+              - { name: "image", label: "Photo", widget: "image" }
+              - { name: "caption", label: "Caption", widget: "string", required: false }
+          - { name: "body", label: "Welcome Message", widget: "markdown" }
+
+      - name: "photos"
+        label: "War Photo Gallery"
+        file: "src/content/pages/photos.md"
+        fields:
+          - { name: "title", label: "Album Title", widget: "string" }
+          - { name: "subtitle", label: "Subtitle", widget: "string", required: false }
+          - { name: "description", label: "Album Intro", widget: "text", required: false }
+          - name: "gallery"
+            label: "Photos in This Album"
+            widget: "list"
+            summary: "{{fields.caption}} ({{fields.year}})"
+            fields:
+              - { name: "image", label: "Photo", widget: "image" }
+              - { name: "caption", label: "Caption", widget: "string" }
+              - { name: "year", label: "Year / Date", widget: "string", required: false }
+          - { name: "body", label: "Album Description", widget: "markdown" }
+
+      - name: "bibliography"
+        label: "Bibliography"
+        file: "src/content/pages/bibliography.md"
+        fields:
+          - { name: "title", label: "Page Title", widget: "string" }
+          - { name: "subtitle", label: "Subtitle", widget: "string", required: false }
+          - { name: "description", label: "Short Description", widget: "text", required: false }
+          - { name: "body", label: "Bibliography Entries", widget: "markdown" }
+
+      - name: "site-settings"
+        label: "Site Settings"
+        file: "src/content/settings/site.json"
+        fields:
+          - { name: "siteTitle", label: "Site Title", widget: "string", hint: "Shown in the top banner and footer." }
+          - { name: "siteTagline", label: "Site Tagline", widget: "string", hint: "Small gold line under the site title." }
+          - { name: "footerText", label: "Footer Note", widget: "string" }
+          - { name: "contactEmail", label: "Contact Email (optional)", widget: "string", required: false }
+          - name: "defaultTreeRoot"
+            label: "Default Starting Person on Family Tree"
+            widget: "relation"
+            collection: "people"
+            value_field: "{{slug}}"
+            search_fields: ["name"]
+            display_fields: ["name"]
+            hint: "Who the Family Tree centers on when visitors first open it."

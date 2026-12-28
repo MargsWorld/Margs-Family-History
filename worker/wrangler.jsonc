@@ -1,0 +1,21 @@
+{
+  "name": "margs-family-admin",
+  "main": "src/index.js",
+  "compatibility_date": "2026-03-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "GITHUB_OWNER": "MargsWorld",
+    "GITHUB_REPO": "Margs-Family-History",
+    "GITHUB_BRANCH": "main",
+    "ALLOWED_ORIGINS": "https://margs-family-history.pages.dev,https://margsworld.github.io,http://127.0.0.1:4321,http://localhost:4321"
+  }
+  // Required secrets (set once with Wrangler — NEVER commit secret values here!):
+  //   npx wrangler secret put ADMIN_PASSWORD   (simple family password Marg will type)
+  //   npx wrangler secret put GITHUB_TOKEN     (Fine-Grained PAT: Contents R/W + Actions Read)
+  //   npx wrangler secret put SESSION_SECRET   (random string used to sign session tokens)
+}

@@ -1,0 +1,57 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/helpers';
+
+const photosPage = await getEntry('pages', 'photos');
+if (!photosPage) throw new Error('Missing src/content/pages/photos.md');
+const { Content } = await render(photosPage);
+const gallery = photosPage.data.gallery ?? [];
+---
+
+<BaseLayout title={photosPage.data.title} description={photosPage.data.description ?? undefined}>
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <span>Photos</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">{photosPage.data.subtitle ?? 'Photo Gallery'}</p>
+        <h1 class="pg-page-title">{photosPage.data.title}</h1>
+      </div>
+      <a class="pg-btn" href={withBase('/admin/#/collections/pages/entries/photos')}>Edit Gallery &amp; Add Photos</a>
+    </div>
+  </header>
+
+  <div class="pg-card" style="margin-bottom: 28px;">
+    <div class="pg-prose" style="max-width: none;">
+      <Content />
+    </div>
+  </div>
+
+  <div class="pg-photo-grid" style="grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));">
+    {gallery.map((item) => {
+      const cap = [item.caption, item.year].filter(Boolean).join(' — ');
+      return (
+        <figure
+          class="pg-photo-frame"
+          data-lightbox-src={withBase(item.image)}
+          data-lightbox-caption={cap}
+        >
+          <img src={withBase(item.image)} alt={cap || 'Historical photograph'} loading="lazy" />
+          <figcaption class="pg-photo-caption">
+            {item.caption}
+            {item.year && <span class="pg-photo-year">{item.year}</span>}
+          </figcaption>
+        </figure>
+      );
+    })}
+  </div>
+
+  <p style="text-align:center; color: var(--pg-text-muted); font-size: 0.86rem; margin-top: 22px; font-style: italic;">
+    Click any photograph to view it larger. Use ← and → keys to move between photos.
+  </p>
+</BaseLayout>

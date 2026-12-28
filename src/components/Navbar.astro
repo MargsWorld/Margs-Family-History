@@ -1,0 +1,76 @@
+---
+import { withBase } from '../lib/helpers';
+
+interface Props {
+  currentPath: string;
+  siteTitle?: string;
+  siteTagline?: string;
+}
+
+const {
+  currentPath,
+  siteTitle = 'Marg’s Family History',
+  siteTagline = 'Stories, Ancestors & Photographs',
+} = Astro.props;
+
+const navItems = [
+  { label: 'Welcome', href: withBase('/'), match: (p: string) => p === '/' || p === '' || p === withBase('/') },
+  { label: 'Family Tree', href: withBase('/family-tree/'), match: (p: string) => p.includes('/family-tree') },
+  { label: 'People', href: withBase('/people/'), match: (p: string) => p.includes('/people') },
+  { label: 'Stories', href: withBase('/stories/'), match: (p: string) => p.includes('/stories') },
+  { label: 'Photos', href: withBase('/photos/'), match: (p: string) => p.includes('/photos') },
+  { label: 'Bibliography', href: withBase('/bibliography/'), match: (p: string) => p.includes('/bibliography') },
+];
+---
+
+<header class="pg-header">
+  <div class="pg-brand-bar">
+    <a class="pg-brand-link" href={withBase('/')}>
+      <span class="pg-brand-title">{siteTitle}</span>
+      <span class="pg-brand-sub">{siteTagline}</span>
+    </a>
+
+    <div class="pg-header-actions">
+      <button type="button" class="pg-icon-btn" id="pg-search-open" aria-label="Search family history">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <span>Search</span>
+        <span class="pg-kbd">Ctrl K</span>
+      </button>
+
+      <button type="button" class="pg-icon-btn pg-menu-toggle" id="pg-menu-toggle" aria-expanded="false" aria-controls="pg-nav-list" aria-label="Toggle navigation menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+        </svg>
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="pg-nav-strip" aria-label="Main navigation">
+    <ul class="pg-nav-list" id="pg-nav-list">
+      {navItems.map((item) => (
+        <li>
+          <a href={item.href} aria-current={item.match(currentPath) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script is:inline>
+  (() => {
+    const toggle = document.getElementById('pg-menu-toggle');
+    const list = document.getElementById('pg-nav-list');
+    if (toggle && list) {
+      toggle.addEventListener('click', () => {
+        const open = list.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+  })();
+</script>

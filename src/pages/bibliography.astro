@@ -1,0 +1,41 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/helpers';
+
+const bib = await getEntry('pages', 'bibliography');
+if (!bib) throw new Error('Missing src/content/pages/bibliography.md');
+const { Content } = await render(bib);
+---
+
+<BaseLayout title={bib.data.title} description={bib.data.description ?? undefined}>
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <span>Bibliography</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">{bib.data.subtitle ?? 'References'}</p>
+        <h1 class="pg-page-title">{bib.data.title}</h1>
+      </div>
+      <a class="pg-btn" href={withBase('/admin/#/collections/pages/entries/bibliography')}>Edit Bibliography</a>
+    </div>
+  </header>
+
+  <article class="pg-card">
+    <div class="pg-prose pg-bib-prose" style="max-width: none;">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .pg-bib-prose :global(p) {
+    padding-bottom: 0.7em;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    overflow-wrap: anywhere;
+  }
+</style>

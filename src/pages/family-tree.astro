@@ -1,0 +1,766 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDates, generationLabel, withBase } from '../lib/helpers';
+import { computeGenerations, hasStoryContent } from '../lib/tree';
+
+const peopleEntries = await getCollection('people');
+const storiesEntries = await getCollection('stories');
+const siteEntry = await getEntry('settings', 'site');
+const defaultRootId = siteEntry?.data.defaultTreeRoot || 'margaret-helen-stait';
+
+const genMap = computeGenerations(peopleEntries, defaultRootId);
+
+const storyTitleById = new Map(storiesEntries.map((s) => [s.id, s.data.title]));
+const linkedStoryByPerson = new Map<string, string>();
+for (const s of storiesEntries) {
+  for (const pid of s.data.relatedPeople ?? []) {
+    if (!linkedStoryByPerson.has(pid)) linkedStoryByPerson.set(pid, s.id);
+  }
+}
+
+const treeNodes = peopleEntries.map((p) => {
+  const storyId = p.data.featuredStory || linkedStoryByPerson.get(p.id) || null;
+  const computedGen = genMap.get(p.id) ?? (p.data.generation ?? 0);
+  return {
+    id: p.id,
+    name: p.data.displayName || p.data.name,
+    dates: formatDates(p.data.birthYear, p.data.deathYear),
+    familyLine: p.data.familyLine || 'Other',
+    generation: computedGen,
+    father: p.data.father || null,
+    mother: p.data.mother || null,
+    spouses: p.data.spouses ?? [],
+    portrait: p.data.portrait ? withBase(p.data.portrait) : null,
+    hasBio: hasStoryContent(p),
+    storyUrl: storyId ? withBase(`/stories/${storyId}/`) : null,
+    storyTitle: storyId ? storyTitleById.get(storyId) || 'Read Story' : null,
+    url: withBase(`/people/${p.id}/`),
+    editUrl: withBase(`/admin/#/collections/people/entries/${p.id}`),
+  };
+});
+
+// Group for accessible List View fallback (great on phones!)
+const byGen = new Map<number, typeof treeNodes>();
+for (const n of treeNodes) {
+  if (!byGen.has(n.generation)) byGen.set(n.generation, []);
+  byGen.get(n.generation)!.push(n);
+}
+const sortedGens = Array.from(byGen.entries()).sort((a, b) => a[0] - b[0]);
+for (const [, arr] of sortedGens) arr.sort((a, b) => a.name.localeCompare(b.name));
+
+const sortedForPicker = [...treeNodes].sort((a, b) => a.generation - b.generation || a.name.localeCompare(b.name));
+const effectiveRootId = treeNodes.some((n) => n.id === defaultRootId)
+  ? defaultRootId
+  : (treeNodes[0]?.id || '');
+const addPersonUrl = withBase('/admin/#/collections/people/new');
+const uniqueGenCount = sortedGens.length;
+---
+
+<BaseLayout title="Family Tree" description="Interactive hourglass family tree showing both ancestors and descendants." wide={true}>
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <span>Family Tree</span>
+  </nav>
+
+  <header class="pg-page-header" style="margin-bottom: 18px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">Interactive Hourglass Family Tree · {uniqueGenCount} Generations</p>
+        <h1 class="pg-page-title">Family Tree</h1>
+        <p class="pg-page-subtitle">
+          Ancestors branch right, descendants branch left. Drag to pan, zoom with the controls, click any person for details, or switch to List View.
+          <span style="color: var(--pg-gold);">● Gold dot</span> = biography or story available.
+        </p>
+      </div>
+      <a class="pg-btn pg-btn--primary" href={addPersonUrl}>+ Add Family Member</a>
+    </div>
+  </header>
+
+  <!-- Tree Toolbar -->
+  <div class="ft-toolbar pg-card">
+    <div class="ft-toolbar-group">
+      <label for="ft-root-select" class="ft-label">Center on:</label>
+      <select id="ft-root-select" class="pg-select" style="max-width: 240px;">
+        {sortedForPicker.map((p) => (
+          <option value={p.id} selected={p.id === effectiveRootId}>
+            {p.name}{p.dates ? ` (${p.dates})` : ''}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div class="ft-toolbar-group">
+      <input type="search" id="ft-search" class="pg-input" placeholder="Find person on tree…" style="width: 190px;" />
+    </div>
+
+    <div class="ft-toolbar-group">
+      <button type="button" class="pg-pill" id="ft-zoom-out" aria-label="Zoom out">−</button>
+      <span id="ft-zoom-label" class="ft-zoom-label">100%</span>
+      <button type="button" class="pg-pill" id="ft-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="pg-pill" id="ft-fit">Fit</button>
+      <button type="button" class="pg-pill" id="ft-reset">Reset</button>
+    </div>
+
+    <div class="ft-toolbar-group">
+      <button type="button" class="pg-pill" id="ft-view-chart" aria-pressed="true">Chart View</button>
+      <button type="button" class="pg-pill" id="ft-view-list" aria-pressed="false">List View</button>
+    </div>
+  </div>
+
+  <!-- Interactive Chart Canvas -->
+  <div class="ft-stage-wrap" id="ft-chart-panel">
+    <div class="ft-stage" id="ft-stage" role="region" aria-label="Interactive family tree canvas">
+      <div class="ft-world" id="ft-world">
+        <svg class="ft-lines" id="ft-lines" aria-hidden="true"></svg>
+        <div class="ft-nodes" id="ft-nodes"></div>
+      </div>
+    </div>
+
+    <!-- Side / Bottom Preview Drawer -->
+    <aside class="ft-drawer pg-card" id="ft-drawer" hidden>
+      <button type="button" class="ft-drawer-close" id="ft-drawer-close" aria-label="Close preview">&times;</button>
+      <div id="ft-drawer-content"></div>
+    </aside>
+  </div>
+
+  <!-- Accessible Generational List View -->
+  <div id="ft-list-panel" hidden>
+    {sortedGens.map(([gen, members]) => (
+      <section class="pg-card" style="margin-bottom: 16px;">
+        <h2 class="pg-callout-title" style="margin-bottom: 12px;">
+          {generationLabel(gen)} ({members.length})
+        </h2>
+        <div class="ft-list-grid">
+          {members.map((m) => (
+            <a class="pg-person-chip ft-list-chip" href={m.url}>
+              <span>
+                {(m.hasBio || m.storyUrl) && <span style="color: var(--pg-gold); margin-right: 4px;">●</span>}
+                {m.name}
+              </span>
+              {m.dates && <small style="color: var(--pg-text-muted);">{m.dates}</small>}
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <script id="ft-data" type="application/json" set:html={JSON.stringify({ nodes: treeNodes, defaultRootId: effectiveRootId })}></script>
+</BaseLayout>
+
+<style>
+  .ft-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .ft-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .ft-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pg-gold);
+  }
+  .ft-zoom-label {
+    min-width: 44px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--pg-text-muted);
+  }
+  .ft-stage-wrap {
+    position: relative;
+    border: 1px solid rgba(187, 158, 81, 0.35);
+    border-radius: 8px;
+    background: rgba(14, 14, 14, 0.74);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    height: min(74vh, 760px);
+    min-height: 460px;
+  }
+  .ft-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+  }
+  .ft-stage.is-dragging {
+    cursor: grabbing;
+  }
+  .ft-world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .ft-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .ft-nodes {
+    position: relative;
+  }
+  :global(.ft-node) {
+    position: absolute;
+    width: 210px;
+    min-height: 58px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(34, 34, 34, 0.92);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    color: #f3f3f3;
+    text-align: left;
+    font-family: var(--pg-font);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  }
+  :global(.ft-node:hover) {
+    border-color: var(--pg-gold-bright);
+    background: rgba(52, 48, 38, 0.96);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  }
+  :global(.ft-node.has-story) {
+    border-color: rgba(187, 158, 81, 0.68);
+  }
+  :global(.ft-node.is-root) {
+    border: 2px solid var(--pg-gold);
+    background: rgba(52, 44, 24, 0.95);
+  }
+  :global(.ft-node.is-selected) {
+    border: 2px solid var(--pg-gold-bright);
+    background: rgba(68, 56, 30, 0.96);
+    box-shadow: 0 0 0 4px rgba(187, 158, 81, 0.25), 0 8px 22px rgba(0, 0, 0, 0.7);
+  }
+  :global(.ft-node.is-match) {
+    box-shadow: 0 0 0 3px #ec001e, 0 8px 22px rgba(0, 0, 0, 0.7);
+  }
+  :global(.ft-node-avatar) {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(187, 158, 81, 0.55);
+    background: #1a1a1a;
+    display: grid;
+    place-items: center;
+    font-size: 0.72rem;
+    color: var(--pg-gold-bright);
+  }
+  :global(.ft-node-avatar img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  :global(.ft-node-text) {
+    min-width: 0;
+    flex: 1;
+  }
+  :global(.ft-node-name) {
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #fff;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  :global(.ft-node-dot) {
+    color: var(--pg-gold-bright);
+    font-size: 0.68rem;
+    flex-shrink: 0;
+  }
+  :global(.ft-node-dates) {
+    font-size: 0.72rem;
+    color: var(--pg-gold);
+    margin-top: 2px;
+  }
+  .ft-drawer {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: min(310px, calc(100% - 28px));
+    max-height: calc(100% - 28px);
+    overflow-y: auto;
+    background: rgba(20, 20, 20, 0.96);
+    border-color: rgba(187, 158, 81, 0.65);
+    z-index: 20;
+  }
+  .ft-drawer-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(40, 40, 40, 0.9);
+    color: #fff;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ft-list-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ft-list-chip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 7px 12px;
+  }
+  @media (max-width: 720px) {
+    .ft-drawer {
+      top: auto;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      width: auto;
+      max-height: 55%;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const rawData = document.getElementById('ft-data')?.textContent;
+    if (!rawData) return;
+    const payload = JSON.parse(rawData);
+    const people = payload.nodes || [];
+    const defaultRootId = payload.defaultRootId || (people[0]?.id || '');
+    const byId = new Map(people.map((p) => [p.id, p]));
+
+    // Reverse children index so newly added descendants automatically branch LEFT
+    const childrenMap = new Map();
+    for (const p of people) {
+      for (const parId of [p.father, p.mother]) {
+        if (parId && byId.has(parId)) {
+          if (!childrenMap.has(parId)) childrenMap.set(parId, []);
+          const arr = childrenMap.get(parId);
+          if (!arr.includes(p.id)) arr.push(p.id);
+        }
+      }
+    }
+
+    const stage = document.getElementById('ft-stage');
+    const world = document.getElementById('ft-world');
+    const linesSvg = document.getElementById('ft-lines');
+    const nodesEl = document.getElementById('ft-nodes');
+    const rootSelect = document.getElementById('ft-root-select');
+    const searchInput = document.getElementById('ft-search');
+    const zoomLabel = document.getElementById('ft-zoom-label');
+    const drawer = document.getElementById('ft-drawer');
+    const drawerContent = document.getElementById('ft-drawer-content');
+    const drawerClose = document.getElementById('ft-drawer-close');
+    const chartPanel = document.getElementById('ft-chart-panel');
+    const listPanel = document.getElementById('ft-list-panel');
+    const btnChart = document.getElementById('ft-view-chart');
+    const btnList = document.getElementById('ft-view-list');
+
+    const NODE_W = 210;
+    const NODE_H = 58;
+    const COL_GAP = 64;
+    const ROW_STEP = 72;
+    const PAD = 48;
+
+    let currentRootId = byId.has(defaultRootId) ? defaultRootId : (people[0]?.id || '');
+    let selectedId = null;
+    let tx = 20, ty = 20, scale = 0.72;
+    let worldW = 1200, worldH = 900;
+    let nodePositions = new Map();
+
+    function initials(name) {
+      return String(name || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    /**
+     * Hourglass layout:
+     *   - Ancestors expand to the RIGHT (depth > 0), matching Marg's original pedigree chart.
+     *   - Descendants expand to the LEFT (depth < 0) whenever younger generations exist.
+     */
+    function layoutHourglass(rootId) {
+      const rootPerson = byId.get(rootId);
+      if (!rootPerson) return { placed: [], edges: [], width: 400, height: 300 };
+
+      const ancPlaced = [];
+      const ancEdges = [];
+      const ancVisited = new Set([rootId]);
+      let ancLeafY = 0;
+
+      function buildAncestors(id, depth) {
+        const p = byId.get(id);
+        if (!p || depth > 8) return null;
+        const fNode = p.father && byId.has(p.father) && !ancVisited.has(p.father)
+          ? (ancVisited.add(p.father), buildAncestors(p.father, depth + 1))
+          : null;
+        const mNode = p.mother && byId.has(p.mother) && !ancVisited.has(p.mother)
+          ? (ancVisited.add(p.mother), buildAncestors(p.mother, depth + 1))
+          : null;
+
+        let y;
+        if (fNode && mNode) y = (fNode.y + mNode.y) / 2;
+        else if (fNode) y = fNode.y;
+        else if (mNode) y = mNode.y;
+        else { y = ancLeafY * ROW_STEP; ancLeafY++; }
+
+        const x = depth * (NODE_W + COL_GAP);
+        const node = { id, p, x, y, depth, side: depth === 0 ? 'root' : 'ancestor' };
+        ancPlaced.push(node);
+        if (fNode) ancEdges.push({ from: node, to: fNode, dir: 'right' });
+        if (mNode) ancEdges.push({ from: node, to: mNode, dir: 'right' });
+        return node;
+      }
+
+      const rootNode = buildAncestors(rootId, 0);
+
+      // Build descendants expanding LEFT
+      const descPlaced = [];
+      const descEdges = [];
+      const descVisited = new Set([rootId]);
+      let descLeafY = 0;
+
+      function buildDescendants(id, depth) {
+        const kids = (childrenMap.get(id) || []).filter((cid) => !descVisited.has(cid));
+        if (depth < -8) return [];
+        const childNodes = [];
+        for (const cid of kids) {
+          descVisited.add(cid);
+          const grandNodes = buildDescendants(cid, depth - 1);
+          let y;
+          if (grandNodes.length > 0) {
+            y = (grandNodes[0].y + grandNodes[grandNodes.length - 1].y) / 2;
+          } else {
+            y = descLeafY * ROW_STEP;
+            descLeafY++;
+          }
+          const x = depth * (NODE_W + COL_GAP);
+          const cNode = { id: cid, p: byId.get(cid), x, y, depth, side: 'descendant' };
+          descPlaced.push(cNode);
+          for (const g of grandNodes) {
+            descEdges.push({ from: g, to: cNode, dir: 'right' });
+          }
+          childNodes.push(cNode);
+        }
+        return childNodes;
+      }
+
+      const directKids = buildDescendants(rootId, -1);
+
+      // Align descendant subtree vertically to center on rootNode.y
+      if (directKids.length > 0) {
+        const descMidY = (directKids[0].y + directKids[directKids.length - 1].y) / 2;
+        const shiftY = rootNode.y - descMidY;
+        for (const dn of descPlaced) dn.y += shiftY;
+        for (const kNode of directKids) {
+          descEdges.push({ from: kNode, to: rootNode, dir: 'right' });
+        }
+      }
+
+      const allPlaced = [...descPlaced, ...ancPlaced];
+      const allEdges = [...descEdges, ...ancEdges];
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const n of allPlaced) {
+        minX = Math.min(minX, n.x);
+        minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + NODE_W);
+        maxY = Math.max(maxY, n.y + NODE_H);
+      }
+
+      const offsetX = PAD - minX;
+      const offsetY = PAD - minY;
+      for (const n of allPlaced) {
+        n.x += offsetX;
+        n.y += offsetY;
+      }
+
+      return {
+        placed: allPlaced,
+        edges: allEdges,
+        width: maxX - minX + PAD * 2,
+        height: maxY - minY + PAD * 2,
+      };
+    }
+
+    function applyTransform() {
+      world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function fitToView() {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = (rect.width - 24) / worldW;
+      const sy = (rect.height - 24) / worldH;
+      scale = Math.max(0.22, Math.min(1.05, Math.min(sx, sy)));
+      tx = (rect.width - worldW * scale) / 2;
+      ty = Math.max(12, (rect.height - worldH * scale) / 2);
+      applyTransform();
+    }
+
+    function panToNode(id, targetScale) {
+      const pos = nodePositions.get(id);
+      if (!pos) return;
+      const rect = stage.getBoundingClientRect();
+      if (targetScale) scale = targetScale;
+      tx = rect.width / 2 - (pos.x + NODE_W / 2) * scale;
+      ty = rect.height / 2 - (pos.y + NODE_H / 2) * scale;
+      applyTransform();
+    }
+
+    function openDrawer(id) {
+      const p = byId.get(id);
+      if (!p) return;
+      selectedId = id;
+      nodesEl.querySelectorAll('.ft-node').forEach((el) => {
+        el.classList.toggle('is-selected', el.dataset.id === id);
+      });
+
+      const parents = [p.father, p.mother].map((x) => byId.get(x)).filter(Boolean);
+      const spouses = (p.spouses || []).map((x) => byId.get(x)).filter(Boolean);
+      const kids = (childrenMap.get(id) || []).map((x) => byId.get(x)).filter(Boolean);
+
+      drawerContent.innerHTML = `
+        <div style="display:flex; gap:12px; align-items:center; padding-right:28px; margin-bottom:12px;">
+          <div class="ft-node-avatar" style="width:52px;height:52px;font-size:0.9rem;">
+            ${p.portrait ? `<img src="${escapeHtml(p.portrait)}" alt="${escapeHtml(p.name)}">` : initials(p.name)}
+          </div>
+          <div>
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#bb9e51;">${escapeHtml(p.familyLine)} Line</div>
+            <h3 style="margin:2px 0 0;font-size:1.1rem;line-height:1.2;color:#fff;">${escapeHtml(p.name)}</h3>
+            ${p.dates ? `<div style="font-size:0.84rem;color:#d9be72;margin-top:2px;">${escapeHtml(p.dates)}</div>` : ''}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <a class="pg-btn pg-btn--primary" href="${escapeHtml(p.url)}" style="width:100%;">
+            ${p.hasBio ? 'Read Full Biography →' : 'View Profile →'}
+          </a>
+          <a class="pg-btn" href="${escapeHtml(p.editUrl)}" style="width:100%;font-size:0.82rem;">Edit in Admin</a>
+          ${p.storyUrl ? `<a class="pg-btn" href="${escapeHtml(p.storyUrl)}" style="width:100%;font-size:0.82rem;">Story: ${escapeHtml(p.storyTitle)}</a>` : ''}
+          ${id !== currentRootId ? `<button type="button" class="pg-btn" id="ft-center-here" style="width:100%;font-size:0.82rem;">Center Tree on ${escapeHtml(p.name.split(' ')[0])}</button>` : ''}
+        </div>
+
+        ${parents.length ? `<div style="margin-bottom:10px;"><div class="pg-relations-label" style="margin-bottom:4px;">Parents</div><div class="pg-relations-links">${parents.map(x => `<button type="button" class="pg-person-chip" data-jump="${escapeHtml(x.id)}" style="cursor:pointer;">${escapeHtml(x.name)}</button>`).join('')}</div></div>` : ''}
+        ${spouses.length ? `<div style="margin-bottom:10px;"><div class="pg-relations-label" style="margin-bottom:4px;">Spouse</div><div class="pg-relations-links">${spouses.map(x => `<button type="button" class="pg-person-chip" data-jump="${escapeHtml(x.id)}" style="cursor:pointer;">${escapeHtml(x.name)}</button>`).join('')}</div></div>` : ''}
+        ${kids.length ? `<div><div class="pg-relations-label" style="margin-bottom:4px;">Children</div><div class="pg-relations-links">${kids.map(x => `<button type="button" class="pg-person-chip" data-jump="${escapeHtml(x.id)}" style="cursor:pointer;">${escapeHtml(x.name)}</button>`).join('')}</div></div>` : ''}
+      `;
+
+      drawer.hidden = false;
+
+      document.getElementById('ft-center-here')?.addEventListener('click', () => {
+        currentRootId = id;
+        rootSelect.value = id;
+        renderTree(true);
+      });
+
+      drawerContent.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const jid = btn.dataset.jump;
+          if (!nodePositions.has(jid)) {
+            currentRootId = jid;
+            rootSelect.value = jid;
+            renderTree(false);
+          }
+          openDrawer(jid);
+          panToNode(jid, Math.max(scale, 0.78));
+        });
+      });
+    }
+
+    function focusInitialView() {
+      const rootPos = nodePositions.get(currentRootId);
+      const rect = stage.getBoundingClientRect();
+      if (!rootPos || !rect.width || !rect.height) {
+        fitToView();
+        return;
+      }
+      // Readable default zoom showing root + ~3–4 generations cleanly (Fit zooms out to all 7)
+      scale = rect.width < 720 ? 0.55 : 0.72;
+      tx = Math.max(24, rect.width * 0.14 - rootPos.x * scale);
+      ty = rect.height / 2 - (rootPos.y + NODE_H / 2) * scale;
+      applyTransform();
+    }
+
+    function renderTree(shouldFit = true, useInitialFocus = false) {
+      const { placed, edges, width, height } = layoutHourglass(currentRootId);
+      worldW = width;
+      worldH = height;
+      world.style.width = `${width}px`;
+      world.style.height = `${height}px`;
+      linesSvg.setAttribute('width', String(width));
+      linesSvg.setAttribute('height', String(height));
+      linesSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      nodePositions = new Map(placed.map((n) => [n.id, n]));
+
+      const paths = edges.map(({ from, to }) => {
+        const x1 = from.x + NODE_W;
+        const y1 = from.y + NODE_H / 2;
+        const x2 = to.x;
+        const y2 = to.y + NODE_H / 2;
+        const mid = x1 + COL_GAP / 2;
+        return `<path d="M ${x1} ${y1} H ${mid} V ${y2} H ${x2}" fill="none" stroke="rgba(187, 158, 81, 0.58)" stroke-width="1.8" />`;
+      });
+      linesSvg.innerHTML = paths.join('');
+
+      nodesEl.innerHTML = placed.map(({ p, x, y, side }) => {
+        const hasStory = p.hasBio || Boolean(p.storyUrl);
+        return `<button type="button" class="ft-node ${hasStory ? 'has-story' : ''} ${side === 'root' ? 'is-root' : ''} ${selectedId === p.id ? 'is-selected' : ''}" data-id="${escapeHtml(p.id)}" style="left:${x}px;top:${y}px;">
+          <span class="ft-node-avatar">${p.portrait ? `<img src="${escapeHtml(p.portrait)}" alt="" loading="lazy">` : initials(p.name)}</span>
+          <span class="ft-node-text">
+            <span class="ft-node-name">${hasStory ? '<span class="ft-node-dot" title="Has biography or story">●</span>' : ''}<span>${escapeHtml(p.name)}</span></span>
+            ${p.dates ? `<span class="ft-node-dates">${escapeHtml(p.dates)}</span>` : ''}
+          </span>
+        </button>`;
+      }).join('');
+
+      nodesEl.querySelectorAll('.ft-node').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDrawer(el.dataset.id);
+        });
+      });
+
+      if (useInitialFocus) focusInitialView();
+      else if (shouldFit) fitToView();
+    }
+
+    // Pan & Zoom handlers
+    let dragging = false, startX = 0, startY = 0, startTx = 0, startTy = 0;
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.ft-node')) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startTx = tx;
+      startTy = ty;
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      tx = startTx + (e.clientX - startX);
+      ty = startTy + (e.clientY - startY);
+      applyTransform();
+    });
+    const endDrag = () => {
+      dragging = false;
+      stage.classList.remove('is-dragging');
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const prev = scale;
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      scale = Math.max(0.2, Math.min(2.2, scale * factor));
+      tx = mx - ((mx - tx) / prev) * scale;
+      ty = my - ((my - ty) / prev) * scale;
+      applyTransform();
+    }, { passive: false });
+
+    function zoomCenter(factor) {
+      const rect = stage.getBoundingClientRect();
+      const mx = rect.width / 2;
+      const my = rect.height / 2;
+      const prev = scale;
+      scale = Math.max(0.2, Math.min(2.2, scale * factor));
+      tx = mx - ((mx - tx) / prev) * scale;
+      ty = my - ((my - ty) / prev) * scale;
+      applyTransform();
+    }
+
+    document.getElementById('ft-zoom-in')?.addEventListener('click', () => zoomCenter(1.2));
+    document.getElementById('ft-zoom-out')?.addEventListener('click', () => zoomCenter(0.83));
+    document.getElementById('ft-fit')?.addEventListener('click', fitToView);
+    document.getElementById('ft-reset')?.addEventListener('click', () => {
+      currentRootId = byId.has(defaultRootId) ? defaultRootId : people[0].id;
+      rootSelect.value = currentRootId;
+      searchInput.value = '';
+      renderTree(false, true);
+    });
+    rootSelect?.addEventListener('change', () => {
+      currentRootId = rootSelect.value;
+      renderTree(true);
+    });
+    drawerClose?.addEventListener('click', () => {
+      drawer.hidden = true;
+      selectedId = null;
+      nodesEl.querySelectorAll('.ft-node').forEach((el) => el.classList.remove('is-selected'));
+    });
+
+    searchInput?.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let firstMatch = null;
+      nodesEl.querySelectorAll('.ft-node').forEach((el) => {
+        const p = byId.get(el.dataset.id);
+        const match = q && p && (`${p.name} ${p.dates} ${p.familyLine}`.toLowerCase().includes(q));
+        el.classList.toggle('is-match', Boolean(match));
+        if (match && !firstMatch) firstMatch = el.dataset.id;
+      });
+      if (firstMatch) panToNode(firstMatch, Math.max(scale, 0.72));
+    });
+
+    function setView(mode) {
+      const isChart = mode === 'chart';
+      chartPanel.hidden = !isChart;
+      listPanel.hidden = isChart;
+      btnChart.setAttribute('aria-pressed', String(isChart));
+      btnList.setAttribute('aria-pressed', String(!isChart));
+      if (isChart) fitToView();
+    }
+    btnChart?.addEventListener('click', () => setView('chart'));
+    btnList?.addEventListener('click', () => setView('list'));
+
+    const params = new URLSearchParams(window.location.search);
+    const focus = params.get('focus');
+    renderTree(false, true);
+    if (focus && byId.has(focus)) {
+      openDrawer(focus);
+      if (nodePositions.has(focus)) {
+        panToNode(focus, 0.85);
+      } else {
+        currentRootId = focus;
+        rootSelect.value = focus;
+        renderTree(true);
+        openDrawer(focus);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (!chartPanel.hidden) applyTransform();
+    });
+  })();
+</script>

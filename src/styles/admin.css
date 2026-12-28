@@ -1,0 +1,720 @@
+/* =====================================================================
+   Marg's Family History — Visual Admin Panel Styles
+   Matches the PhotoGray scrapbook aesthetic with large, friendly,
+   touch-ready controls designed for effortless family self-management.
+   ===================================================================== */
+
+.adm-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 14px 20px;
+  background: rgba(16, 16, 16, 0.92);
+  border-bottom: 1px solid rgba(187, 158, 81, 0.45);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.adm-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-brand h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.03em;
+}
+
+.adm-brand span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--pg-gold);
+}
+
+.adm-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(34, 34, 34, 0.9);
+  color: #e8e8e8;
+}
+
+.adm-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #888;
+}
+
+.adm-status.is-local .adm-status-dot,
+.adm-status.is-github .adm-status-dot {
+  background: #5bd07a;
+  box-shadow: 0 0 8px rgba(91, 208, 122, 0.65);
+}
+
+.adm-status.is-warn .adm-status-dot {
+  background: #e5b84b;
+}
+
+.adm-deploy-pill[hidden] {
+  display: none !important;
+}
+
+.adm-deploy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(187, 158, 81, 0.55);
+  background: rgba(54, 44, 18, 0.92);
+  color: var(--pg-gold-bright);
+  text-decoration: none;
+}
+
+.adm-deploy-pill.is-publishing .adm-status-dot {
+  background: #e5b84b;
+  animation: admPulse 1.2s ease-in-out infinite;
+}
+
+.adm-deploy-pill.is-live {
+  border-color: rgba(91, 208, 122, 0.65);
+  background: rgba(20, 52, 28, 0.92);
+  color: #b8f5c7;
+}
+
+.adm-deploy-pill.is-live .adm-status-dot {
+  background: #5bd07a;
+}
+
+.adm-deploy-pill.is-error {
+  border-color: rgba(236, 0, 30, 0.65);
+  background: rgba(58, 14, 18, 0.92);
+  color: #ffb0b8;
+}
+
+.adm-deploy-pill.is-error .adm-status-dot {
+  background: #ec001e;
+}
+
+@keyframes admPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+/* Primary 4-tab bar */
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 20px;
+  background-image: var(--pg-nav-bg);
+  background-color: #5e5e5e;
+  border-bottom: 1px solid #999;
+}
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 20, 20, 0.55);
+  color: #e6e6e6;
+  font-family: var(--pg-font);
+  font-size: 0.88rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  min-height: 42px;
+  transition: all 0.14s ease;
+}
+
+.adm-tab:hover {
+  border-color: var(--pg-gold-bright);
+  color: #fff;
+}
+
+.adm-tab[aria-selected="true"] {
+  background: var(--pg-gold);
+  border-color: var(--pg-gold-bright);
+  color: #15120a;
+  font-weight: 600;
+}
+
+.adm-body {
+  flex: 1;
+  padding: 20px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* GitHub Connect Banner */
+.adm-connect-banner[hidden] {
+  display: none !important;
+}
+
+.adm-connect-banner {
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: rgba(187, 158, 81, 0.65);
+  background: rgba(34, 28, 16, 0.9);
+}
+
+.adm-connect-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Two-pane list + editor layout */
+.adm-split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.adm-list-panel {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 180px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.adm-list-scroll {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 2px;
+}
+
+.adm-list-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(18, 18, 18, 0.65);
+  color: #f0f0f0;
+  font-family: var(--pg-font);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.adm-list-item:hover {
+  border-color: var(--pg-gold);
+  background: rgba(48, 42, 28, 0.85);
+}
+
+.adm-list-item.is-active {
+  border-color: var(--pg-gold-bright);
+  background: rgba(74, 60, 28, 0.92);
+}
+
+.adm-list-item-name {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.adm-list-item-meta {
+  font-size: 0.74rem;
+  color: var(--pg-gold);
+}
+
+/* Editor Form */
+.adm-editor {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.adm-editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.adm-editor-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.adm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.adm-field label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-gold-bright);
+}
+
+.adm-hint {
+  font-size: 0.78rem;
+  color: var(--pg-text-muted);
+}
+
+.adm-textarea {
+  background: rgba(12, 12, 12, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 5px;
+  color: #f4f4f4;
+  font-family: var(--pg-font);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  padding: 11px 13px;
+  width: 100%;
+  resize: vertical;
+  min-height: 96px;
+}
+
+/* Rich Markdown Toolbar & Preview */
+.adm-md-wrap {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(12, 12, 12, 0.8);
+}
+
+.adm-md-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  background: rgba(34, 34, 34, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.adm-md-btn {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(18, 18, 18, 0.8);
+  color: #f0f0f0;
+  font-family: var(--pg-font);
+  font-size: 0.8rem;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.adm-md-btn:hover {
+  border-color: var(--pg-gold-bright);
+  color: #fff;
+}
+
+.adm-md-btn.is-active {
+  background: var(--pg-gold);
+  border-color: var(--pg-gold-bright);
+  color: #141109;
+  font-weight: 600;
+}
+
+.adm-md-textarea {
+  border: none;
+  border-radius: 0;
+  min-height: 240px;
+  background: transparent;
+}
+
+.adm-md-preview {
+  padding: 16px;
+  min-height: 240px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+/* Drag-and-Drop Photo Dropzone */
+.adm-dropzone {
+  border: 2px dashed rgba(187, 158, 81, 0.55);
+  border-radius: 7px;
+  background: rgba(14, 14, 14, 0.65);
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.adm-dropzone:hover,
+.adm-dropzone.is-dragover {
+  border-color: var(--pg-gold-bright);
+  background: rgba(187, 158, 81, 0.14);
+}
+
+.adm-dropzone-preview {
+  max-height: 180px;
+  max-width: 100%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 3px;
+  object-fit: contain;
+}
+
+/* Gallery Editor Cards (drag to reorder + ↑/↓ buttons) */
+.adm-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.adm-gallery-card {
+  background: rgba(16, 16, 16, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: grab;
+}
+
+.adm-gallery-card.is-dragover {
+  border: 2px dashed var(--pg-gold-bright);
+}
+
+.adm-gallery-card img {
+  width: 100%;
+  height: 125px;
+  object-fit: contain;
+  background: #111;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.adm-gallery-actions {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+/* Multi-select Chips */
+.adm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(187, 158, 81, 0.18);
+  border: 1px solid rgba(187, 158, 81, 0.55);
+  color: #fff;
+  font-size: 0.82rem;
+}
+
+.adm-chip button {
+  background: none;
+  border: none;
+  color: var(--pg-gold-bright);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Visual Tree Editor */
+.adm-tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.adm-tree-stage {
+  position: relative;
+  height: min(72vh, 720px);
+  min-height: 460px;
+  border: 1px solid rgba(187, 158, 81, 0.4);
+  border-radius: 8px;
+  background: rgba(12, 12, 12, 0.82);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.adm-tree-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.adm-tree-node {
+  position: absolute;
+  width: 210px;
+  min-height: 58px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(34, 34, 34, 0.94);
+  color: #f4f4f4;
+  font-family: var(--pg-font);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.adm-tree-node:hover {
+  border-color: var(--pg-gold-bright);
+}
+
+.adm-tree-node.has-bio {
+  border-color: rgba(187, 158, 81, 0.72);
+}
+
+.adm-tree-node.is-selected {
+  border: 2px solid var(--pg-gold-bright);
+  background: rgba(74, 60, 28, 0.96);
+  box-shadow: 0 0 0 4px rgba(187, 158, 81, 0.24);
+}
+
+.adm-tree-node.is-drop-target {
+  border: 2px dashed #5bd07a;
+  background: rgba(24, 64, 36, 0.92);
+  transform: scale(1.03);
+}
+
+.adm-tree-hint {
+  font-size: 0.82rem;
+  color: var(--pg-gold-bright);
+  font-style: italic;
+}
+
+/* Tree Drawer inside Admin Panel (mirrors family-tree.astro styling + high z-index) */
+.adm-tree-stage .ft-drawer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: min(310px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  background: rgba(18, 18, 18, 0.97);
+  border: 1px solid rgba(187, 158, 81, 0.72);
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+  z-index: 30;
+}
+
+.adm-tree-stage .ft-drawer[hidden] {
+  display: none !important;
+}
+
+.adm-tree-stage .ft-drawer-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(40, 40, 40, 0.9);
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.adm-tree-stage .ft-drawer-close:hover {
+  border-color: var(--pg-gold-bright);
+  color: var(--pg-gold-bright);
+}
+
+.adm-tree-stage .ft-node-avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(187, 158, 81, 0.55);
+  background: #1a1a1a;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  color: var(--pg-gold-bright);
+}
+
+.adm-tree-stage .ft-node-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.adm-tree-stage .ft-node-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.adm-tree-stage .ft-node-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #fff;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.adm-tree-stage .ft-node-dot {
+  color: var(--pg-gold-bright);
+  font-size: 0.68rem;
+  flex-shrink: 0;
+}
+
+.adm-tree-stage .ft-node-dates {
+  font-size: 0.72rem;
+  color: var(--pg-gold);
+  margin-top: 2px;
+}
+
+/* Modal & Toast */
+.adm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.adm-modal-backdrop[hidden] {
+  display: none;
+}
+
+.adm-modal {
+  width: min(480px, 100%);
+  padding: 22px;
+  background: #202020;
+  border: 1px solid rgba(187, 158, 81, 0.65);
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+}
+
+.adm-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--pg-gold-bright);
+  background: rgba(20, 20, 20, 0.96);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  font-size: 0.92rem;
+  max-width: 380px;
+}
+
+.adm-toast.is-error {
+  border-color: #ec001e;
+  background: rgba(60, 14, 18, 0.96);
+}
+
+.adm-toast.is-ok {
+  border-color: #5bd07a;
+}
+
+.adm-danger-btn {
+  border-color: rgba(236, 0, 30, 0.6) !important;
+  color: #ff9ca6 !important;
+}
+
+.adm-danger-btn:hover {
+  background: rgba(236, 0, 30, 0.25) !important;
+  color: #fff !important;
+}
+
+@media (max-width: 920px) {
+  .adm-split {
+    grid-template-columns: 1fr;
+  }
+  .adm-list-panel {
+    position: static;
+    max-height: 260px;
+  }
+  .adm-grid-2,
+  .adm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

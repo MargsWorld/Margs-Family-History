@@ -1,0 +1,31 @@
+---
+import redirects from '../data/legacy-redirects.json';
+import { withBase } from '../lib/helpers';
+
+export async function getStaticPaths() {
+  const entries = Object.entries(redirects).filter(([oldName]) => oldName !== 'index.html');
+  return entries.map(([oldName, newRoute]) => ({
+    params: { legacy: oldName },
+    props: { oldName, newRoute },
+  }));
+}
+
+const { oldName, newRoute } = Astro.props;
+const target = withBase(newRoute);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>Moved — Marg’s Family History</title>
+  </head>
+  <body style="background:#222;color:#f3f3f3;font-family:sans-serif;padding:40px;text-align:center;">
+    <p>This page has moved to <a href={target} style="color:#d9be72;">{oldName.replace('.html', '').replace(/_/g, ' ')}</a>.</p>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/helpers';
+---
+
+<BaseLayout title="How to Edit This Site" description="Plain-English guide for adding family members, stories, and photographs.">
+  <nav class="pg-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Welcome</a>
+    <span>›</span>
+    <span>Help &amp; Editing Guide</span>
+  </nav>
+
+  <header class="pg-page-header">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+      <div>
+        <p class="pg-eyebrow">Self-Management Guide</p>
+        <h1 class="pg-page-title">How to Edit This Site</h1>
+        <p class="pg-page-subtitle">No coding needed — everything can be updated straight from your web browser.</p>
+      </div>
+      <a class="pg-btn pg-btn--primary" href={withBase('/admin/')}>Open Editor (Admin) →</a>
+    </div>
+  </header>
+
+  <div style="display: grid; gap: 18px;">
+    <section class="pg-card">
+      <h2 class="pg-callout-title">1. Quickest Way to Edit Any Page</h2>
+      <p style="margin: 0 0 10px;">
+        Simply browse to the page you want to change and click the <strong>Edit Profile</strong>, <strong>Edit Story</strong>, or <strong>Edit Page</strong> button near the top.
+        It opens that exact page directly inside the editor.
+      </p>
+      <p style="margin: 0; color: var(--pg-text-muted);">
+        You can also click <strong>Edit Site (Admin)</strong> at the bottom of any page to see the full list of Family Members, Stories, and Site Pages.
+      </p>
+    </section>
+
+    <section class="pg-card">
+      <h2 class="pg-callout-title">2. Adding a New Family Member to the Tree</h2>
+      <ol style="margin: 0; padding-left: 1.3em; line-height: 1.8;">
+        <li>Click <strong>+ Add Family Member</strong> on the Family Tree or People page.</li>
+        <li>Enter their <strong>Full Name</strong> (plus Birth Year, Death Year, and Birthplace if you know them).</li>
+        <li>Pick their <strong>Father</strong>, <strong>Mother</strong>, and <strong>Spouse(s)</strong> from the dropdown menus.</li>
+        <li>Drag and drop a photo into <strong>Main Portrait Photo</strong>, add quick facts in the summary box, and write their story below.</li>
+        <li>Click <strong>Save</strong> in the top-right corner!</li>
+      </ol>
+      <p style="margin: 12px 0 0; color: var(--pg-gold-bright); font-style: italic;">
+        The website automatically calculates generations, draws the connecting tree lines, and places children &amp; grandchildren on the left and ancestors on the right.
+      </p>
+    </section>
+
+    <section class="pg-card">
+      <h2 class="pg-callout-title">3. Adding &amp; Dragging Photos</h2>
+      <p style="margin: 0 0 10px;">
+        You can drag photos straight from your computer, iPad, or scanner folder into any photo box — or click the box to pick a file.
+      </p>
+      <p style="margin: 0; color: var(--pg-text-muted);">
+        <strong>Automatic resizing:</strong> Large photos are automatically shrunk and optimized into lightweight WebP images as you upload them, so you never have to resize pictures yourself and the site stays fast forever. You can also drag gallery items up and down to reorder them!
+      </p>
+    </section>
+
+    <section class="pg-card">
+      <h2 class="pg-callout-title">4. Updating the Welcome Page, Photos, or Site Title</h2>
+      <p style="margin: 0;">
+        Open <strong>Site Pages</strong> inside the editor to update the Welcome message (<em>Marg’s Word</em>), add new pictures to the War Photo Gallery, update the Bibliography, or change the site title, contact email, and default Family Tree starting person in <strong>Site Settings</strong>.
+      </p>
+    </section>
+
+    <section class="pg-callout">
+      <h2 class="pg-callout-title">5. When Changes Appear &amp; Safety Backups</h2>
+      <p>
+        After you click <strong>Save</strong>, GitHub automatically rebuilds the website. Refresh the page after about <strong>1 to 2 minutes</strong> to see your update live.
+      </p>
+      <p>
+        Every single save keeps a permanent backup copy of the previous version — so you can edit freely without worrying about ever breaking or losing your family’s history.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
